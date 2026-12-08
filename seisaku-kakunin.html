@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>制作物確認 | 学コン</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="submissions">
+  <header class="top">
+    <div class="top-logo">
+      <a href="company.html" class="logo"><img src="image/gakucon-black.webp" alt="学コン" class="logo-img"></a>
+    </div>
+
+    <div class="search-area">
+      <div class="search">
+        <span>⌕</span>
+        <input id="submissionSearch" type="text" placeholder="案件名・学生名で検索" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <a href="help.html" class="round icon-link has-tooltip" data-tooltip="サポート"><img src="image/question.webp" alt="ヘルプ" class="question-icon"></a>
+      <a href="notifications.html" class="round icon-link has-tooltip" data-tooltip="通知"><img src="image/rdesign_2865-800x600.png" alt="通知" class="nav-icon"></a>
+      <a href="profile.html" class="avatar company-avatar has-tooltip" data-tooltip="プロフィール">企</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="side">
+      <nav class="menu">
+        <a href="company.html" class="menu-item-link">投稿履歴</a>
+        <a href="applicants.html" class="menu-item-link">応募状況</a>
+        <a href="seisaku-kakunin.html" class="menu-title active">制作物確認</a>
+      </nav>
+
+      <div class="side-bottom">
+        <a href="setting.html" class="side-button icon-link has-tooltip tooltip-top" data-tooltip="設定"><img src="image/kkrn_icon_haguruma_1.png" alt="設定" class="nav-icon"></a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="view-head">
+        <div>
+          <h1>制作物確認</h1>
+          <p>学生から提出された制作物やURL、コメントを確認できます。</p>
+        </div>
+      </section>
+
+      <div id="submissionsList" class="job-list"></div>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

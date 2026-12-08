@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学生画面 | 学コン</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="student">
+  <header class="top">
+    <div class="top-logo">
+      <a href="student.html" class="logo"><img src="image/gakucon-black.webp" alt="学コン" class="logo-img"></a>
+    </div>
+
+    <div class="search-area">
+      <div class="search">
+        <span>⌕</span>
+        <input id="studentSearch" type="text" placeholder="キーワードで検索" autocomplete="off">
+        <div id="studentSuggestions" class="suggestions hidden"></div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <a href="help.html" class="round icon-link has-tooltip" data-tooltip="サポート"><img src="image/question.webp" alt="ヘルプ" class="question-icon"></a>
+      <a href="notifications.html" class="round icon-link has-tooltip" data-tooltip="通知"><img src="image/rdesign_2865-800x600.png" alt="通知" class="nav-icon"></a>
+      <a href="profile.html" class="avatar has-tooltip" data-tooltip="プロフィール">学</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="side">
+      <nav class="menu">
+        <a href="student.html" class="menu-title active">登録一覧</a>
+        <a href="student-applications.html" class="menu-item-link">応募履歴<br>制作物提出画面</a>
+
+        <div class="menu-section-title" style="margin-top: 16px; font-size: 0.85rem; color: #888; padding: 0 12px 4px;">カテゴリー絞り込み</div>
+        <a href="#" class="menu-item-link student-filter active" data-cat="all">一覧</a>
+        <a href="#" class="menu-item-link student-filter" data-cat="web">webデザイン</a>
+        <a href="#" class="menu-item-link student-filter" data-cat="illustration">イラスト制作</a>
+
+        <a href="pending.html" class="menu-title second" style="margin-top: 24px;">登録業種</a>
+        <p class="menu-help">案件を保留するとここから確認できます。</p>
+      </nav>
+      <div class="side-bottom">
+        <a href="setting.html" class="side-button icon-link has-tooltip tooltip-top" data-tooltip="設定"><img src="image/kkrn_icon_haguruma_1.png" alt="設定" class="nav-icon"></a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="view-head">
+        <div>
+          <h1>登録一覧</h1>
+          <p>現在募集中の案件を一覧で確認できます。</p>
+        </div>
+        <div id="studentVerifyHeaderBadge"></div>
+      </section>
+
+      <div id="studentSearchInfo" class="search-info hidden"></div>
+      <div id="studentJobs" class="job-list"></div>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

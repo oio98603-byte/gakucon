@@ -1,0 +1,1185 @@
+/* ========================================
+   1. 基本設定・共通スタイル
+======================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f7f7f8;
+    color: #222;
+    font-family: Arial, "Noto Sans JP", sans-serif;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.muted {
+    color: #777;
+}
+
+.error {
+    margin: 0;
+    color: #c71919;
+    font-size: 14px;
+}
+
+
+/* ========================================
+   2. ロゴ画像のサイズ調整と位置調整
+======================================== */
+
+.top-logo {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    width: 220px;
+}
+
+.top-logo .logo {
+    display: inline-block;
+    line-height: 0; /* 余計な隙間を排除 */
+}
+
+.top-logo .logo img,
+.logo-img {
+    height: 95px;
+    width: 80px;
+    object-fit: contain;
+    vertical-align: middle;
+    /* 位置の微調整：少し下方向（または上方向）にずらす場合はここで調整できます */
+    transform: translateY(17px);
+}
+
+.login-box .logo-img {
+    height: 140px;
+    width: 200px;
+    object-fit: contain;
+    vertical-align: middle;
+    transform: translateY(17px);
+}
+
+.big {
+    margin-bottom: 12px;
+    font-size: 32px;
+}
+
+
+/* ========================================
+   3. ログイン画面・新規登録画面
+======================================== */
+
+.login-screen {
+    display: grid;
+    min-height: 100vh;
+    padding: 20px;
+    place-items: center;
+    background: #f1f2f4;
+}
+
+.login-box {
+    width: min(740px, 94vw);
+    padding: 44px;
+    border: 1px solid #ddd;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 12px 40px #00000012;
+    text-align: center;
+}
+
+.login-small {
+    width: min(450px, 94vw);
+    text-align: left;
+}
+
+.login-small .logo.big {
+    text-align: center;
+}
+
+.login-box h1 {
+    margin: 8px 0;
+}
+
+.sub {
+    color: #666;
+}
+
+.login-roles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 28px;
+}
+
+.role-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 26px 18px;
+    border: 1px solid #ddd;
+    border-radius: 15px;
+    background: #fff;
+    transition: 0.18s;
+}
+
+.role-card:hover {
+    border-color: #c71919;
+    transform: translateY(-2px);
+}
+
+.role-card span {
+    font-size: 42px;
+}
+
+.role-card b {
+    font-size: 20px;
+}
+
+.role-card small {
+    color: #777;
+}
+
+.back-link {
+    color: #666;
+}
+
+/* 区分選択ボタン（学生/企業切替） */
+.role-selector {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.role-option {
+    flex: 1;
+    cursor: pointer;
+}
+
+.role-option input {
+    display: none;
+}
+
+.role-option span {
+    display: block;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #f9f9f9;
+    color: #555;
+    font-weight: bold;
+    text-align: center;
+    transition: 0.2s;
+}
+
+.role-option input:checked + span {
+    border-color: #c71919;
+    background: #c71919;
+    color: #fff;
+}
+
+
+/* ========================================
+   4. フォーム・ボタン
+======================================== */
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+.form label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.form input,
+.form select,
+.form textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #d4d4d4;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.form input:focus,
+.form select:focus,
+.form textarea:focus {
+    outline: none;
+    border-color: #c71919;
+}
+
+.ok-button {
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 8px;
+    background: #222;
+    color: #fff;
+}
+
+.demo-text {
+    margin-bottom: 0;
+    color: #999;
+    font-size: 12px;
+    text-align: center;
+}
+
+
+/* ========================================
+   5. ヘッダー・上部ナビゲーション・検索
+======================================== */
+
+.top {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    height: 62px;
+    padding: 0 26px;
+    border-bottom: 1px solid #ddd;
+    background: #fff;
+}
+
+.search-area {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+}
+
+.search {
+    position: relative;
+    width: min(480px, 70vw);
+}
+
+.search span {
+    position: absolute;
+    top: 50%;
+    left: 15px;
+    transform: translateY(-50%);
+    color: #777;
+    font-size: 18px;
+    pointer-events: none;
+}
+
+.search input {
+    width: 100%;
+    padding: 10px 15px 10px 40px;
+    border: 1px solid #ddd;
+    border-radius: 22px;
+    background: #f6f6f6;
+}
+
+.suggestions {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    z-index: 30;
+}
+
+.suggestion {
+    display: block;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: #222;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.suggestion:last-child {
+    border-bottom: none;
+}
+
+.suggestion:hover {
+    background: #f7f7f8;
+    color: #c71919;
+}
+
+.search-info {
+    margin-bottom: 14px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    font-size: 13px;
+    color: #555;
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 13px;
+    min-width: 220px;
+}
+
+.round {
+    display: grid;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: #f2f2f2;
+    place-items: center;
+}
+
+.avatar {
+    display: grid;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: #222;
+    color: #fff;
+    place-items: center;
+}
+
+.company-avatar {
+    background: #7f1d1d;
+}
+
+
+/* ========================================
+   6. メインレイアウト・サイドメニュー
+======================================== */
+
+.layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: calc(100vh - 62px);
+}
+
+.side {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20px 14px;
+    border-right: 1px solid #ddd;
+    background: #fff;
+}
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.menu-title,
+.menu-item-link {
+    display: block;
+    width: 100%;
+    padding: 11px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: #555;
+    text-align: left;
+}
+
+.menu-title.active,
+.menu-title:hover,
+.menu-item-link.active,
+.menu-item-link:hover {
+    background: #f3f3f3;
+    color: #c71919;
+}
+
+.menu-help {
+    margin: 4px 12px 0;
+    font-size: 12px;
+    color: #888;
+    line-height: 1.5;
+}
+
+.side-bottom {
+    display: flex;
+    gap: 8px;
+}
+
+.side-button {
+    display: grid;
+    width: 43px;
+    height: 43px;
+    border: 0;
+    border-radius: 9px;
+    background: #f1f1f1;
+    font-size: 20px;
+    place-items: center;
+}
+
+.side-button:hover {
+    background: #e7e7e7;
+}
+
+
+/* ========================================
+   7. 一覧・カード・案件投稿画面
+======================================== */
+
+.main {
+    width: 100%;
+    max-width: 1100px;
+    margin: auto;
+    padding: 30px;
+}
+
+.view-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+}
+
+.view-head h1 {
+    margin: 0 0 7px;
+    font-size: 28px;
+}
+
+.view-head p {
+    margin: 0;
+    color: #777;
+}
+
+.mode-label {
+    padding: 7px 11px;
+    border-radius: 999px;
+    background: #222;
+    color: #fff;
+    font-size: 12px;
+}
+
+.job-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 16px;
+}
+
+.job-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 19px;
+    border: 1px solid #ddd;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.job-card h3 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.job-company {
+    color: #777;
+    font-size: 14px;
+}
+
+.tag {
+    display: inline-block;
+    width: max-content;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: #f3eded;
+    color: #a51e1e;
+    font-size: 12px;
+}
+
+.reward {
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.deadline {
+    color: #777;
+    font-size: 13px;
+}
+
+.card-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 8px;
+}
+
+.detail-button,
+a.detail-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 14px;
+    border: none;
+    border-radius: 8px;
+    background: #222;
+    color: #fff;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: opacity 0.15s ease, transform 0.1s ease;
+}
+
+.hold-button,
+a.hold-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background-color: #f3f4f6;
+    color: #222;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: opacity 0.15s ease, transform 0.1s ease;
+}
+
+.detail-button:hover,
+.hold-button:hover,
+a.detail-button:hover,
+a.hold-button:hover {
+    opacity: 0.88;
+}
+
+.detail-button:active,
+.hold-button:active,
+a.detail-button:active,
+a.hold-button:active {
+    transform: translateY(1px);
+}
+
+.empty {
+    grid-column: 1 / -1;
+    padding: 30px;
+    border: 1px solid #ddd;
+    border-radius: 14px;
+    background: #fff;
+    color: #777;
+    text-align: center;
+}
+
+/* 案件投稿画面 (post-job.html) 専用スタイル */
+.detail-page {
+    width: min(720px, 92vw);
+    margin: 40px auto;
+    padding: 0 16px;
+}
+
+.post-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 36px 40px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+}
+
+.post-title {
+    font-size: 20px;
+    font-weight: bold;
+    color: #1a1a1a;
+    margin-bottom: 12px;
+}
+
+.post-redline {
+    width: 100%;
+    height: 3px;
+    background-color: #c71919;
+    margin-bottom: 28px;
+}
+
+/* 金額入力エリアの整形 */
+.money {
+    display: flex;
+    align-items: center;
+    border: 1px solid #d4d4d4;
+    border-radius: 8px;
+    background: #fff;
+    padding-left: 12px;
+    overflow: hidden;
+}
+
+.money b {
+    color: #333;
+    font-weight: bold;
+    margin-right: 6px;
+}
+
+.money input {
+    border: none !important;
+    padding: 11px 11px 11px 0;
+    width: 100%;
+}
+
+.money input:focus {
+    outline: none;
+}
+
+.money:focus-within {
+    border-color: #c71919;
+}
+
+.help-text {
+    font-size: 12px;
+    color: #888;
+    margin-top: -10px;
+    margin-bottom: 4px;
+}
+
+/* プレビュー画像 */
+.preview img {
+    max-width: 100%;
+    max-height: 200px;
+    margin-top: 10px;
+    border-radius: 8px;
+}
+
+/* OKボタン */
+.post-card .ok-button {
+    width: 100%;
+    padding: 12px;
+    font-size: 15px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-top: 10px;
+}
+
+/* 案件投稿ボタン */
+.fab {
+    position: fixed;
+    right: 30px;
+    bottom: 30px;
+
+    display: grid;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #c71919;
+    color: #fff;
+    font-size: 33px;
+    box-shadow: 0 7px 20px #0003;
+    place-items: center;
+}
+
+
+/* ========================================
+   8. 案件詳細画面のスタイリング
+======================================== */
+
+.detail-container {
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 0 16px;
+}
+
+.detail-card {
+    padding: 28px;
+    border: 1px solid #e1e1e1;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+}
+
+.detail-card .tag {
+    margin-bottom: 10px;
+}
+
+.detail-card h1 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    color: #111;
+    line-height: 1.4;
+}
+
+.detail-card .job-company {
+    margin-bottom: 20px;
+    color: #666;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.detail-meta {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+    padding: 16px;
+    border-radius: 10px;
+    background: #f9f9fb;
+}
+
+.detail-meta .meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.detail-meta .meta small {
+    color: #777;
+    font-size: 11px;
+}
+
+.detail-meta .meta strong {
+    color: #222;
+    font-size: 15px;
+}
+
+.detail-card h2 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    color: #222;
+    border-bottom: 2px solid #f1f1f1;
+    padding-bottom: 6px;
+}
+
+.detail-description {
+    margin: 0 0 28px;
+    color: #444;
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+}
+
+.detail-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.action-button {
+    flex: 1;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+    transition: 0.2s;
+}
+
+.action-button.primary {
+    background: #c71919;
+    color: #fff;
+}
+
+.action-button.primary:hover {
+    background: #b01414;
+}
+
+.action-button.secondary {
+    background: #f1f1f5;
+    color: #333;
+}
+
+.action-button.secondary:hover {
+    background: #e4e4ed;
+}
+
+@media (max-width: 600px) {
+    .detail-card {
+        padding: 20px;
+    }
+    .detail-meta {
+        grid-template-columns: 1fr;
+    }
+    .detail-actions {
+        flex-direction: column;
+    }
+}
+
+
+/* ========================================
+   9. 設定画面
+======================================== */
+
+.settings-page {
+    width: min(800px, 92vw);
+    margin: 40px auto;
+    padding: 0 16px;
+}
+
+.settings-side {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.settings-side h1 {
+    width: 100%;
+    margin: 0 0 8px;
+    font-size: 28px;
+    text-align: left;
+}
+
+.settings-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding: 0;
+    border: none;
+    background: transparent;
+}
+
+.settings-nav h1 {
+    display: none;
+}
+
+.setting-tab {
+    padding: 10px 16px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    color: #555;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.setting-tab.active,
+.setting-tab:hover {
+    border-color: #c71919;
+    background: #c71919;
+    color: #fff;
+}
+
+.setting-tab.red {
+    border-color: #ddd;
+    color: #c71919;
+}
+
+.setting-tab.red:hover {
+    background: #c71919;
+    color: #fff;
+}
+
+.setting-logout {
+    padding: 10px 16px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    color: #c71919;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.setting-logout:hover {
+    border-color: #c71919;
+    background: #c71919;
+    color: #fff;
+}
+
+.settings-body {
+    padding: 32px;
+    border: 1px solid #ddd;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+}
+
+.setting-group {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.setting-group h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+    color: #111;
+    border-bottom: 2px solid #f1f1f1;
+    padding-bottom: 8px;
+}
+
+.setting-group label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.setting-group input,
+.setting-group textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #d4d4d4;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.setting-group input:focus,
+.setting-group textarea:focus {
+    outline: none;
+    border-color: #c71919;
+}
+
+.setting-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+    font-weight: normal !important;
+    cursor: pointer;
+}
+
+.setting-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+
+/* ========================================
+   10. プロフィール画面
+======================================== */
+
+.simple-page {
+    width: min(900px, 92vw);
+    margin: 34px auto;
+}
+
+.profile-card {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 16px;
+    padding: 28px;
+}
+
+.profile-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+}
+
+.profile-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #222;
+    color: #fff;
+    font-size: 28px;
+}
+
+.profile-avatar.company-avatar {
+    background: #7f1d1d;
+}
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.profile-field {
+    background: #f6f6f6;
+    border-radius: 10px;
+    padding: 14px;
+}
+
+.profile-field strong {
+    display: block;
+    font-size: 12px;
+    color: #777;
+    margin-bottom: 6px;
+}
+
+
+/* ========================================
+   11. アイコン画像・FAB・カスタムツールチップ
+======================================== */
+
+/* ヘッダーのアイコンの枠サイズ */
+.top-actions .round.icon-link {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #f2f2f2;
+    position: relative;
+    overflow: visible;
+}
+
+/* ヘッダーのアイコン大きさ */
+.top-actions .round.icon-link img.nav-icon {
+    width: 40px;
+    height: 35px;
+    object-fit: contain;
+}
+
+.top-actions .round.icon-link img.question-icon {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* サイドメニューの歯車アイコン */
+.side-bottom .side-button.icon-link {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+}
+
+.side-bottom .side-button.icon-link img.nav-icon {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+}
+
+/* プラスマークの反応範囲にアイコンサイズを合わせる */
+.fab-icon-link {
+    position: fixed;
+    right: 30px;
+    bottom: 30px;
+    z-index: 100;
+    width: 150px;
+    height: 140px;
+    display: inline-grid;
+    place-items: center;
+    background: none;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    pointer-events: auto;
+}
+
+.fab-icon-only {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+/* カスタムツールチップ */
+.has-tooltip {
+    position: relative !important;
+}
+
+/* デフォルト（下側に表示） */
+.has-tooltip:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    top: 115%;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    padding: 5px 8px;
+    background: #fff;
+    color: #222;
+    border: 2px solid #222;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    z-index: 99999;
+    pointer-events: none;
+}
+
+/* ヘッダー右端のツールチップは少し小さくして見切れを防止 */
+.top-actions .has-tooltip:hover::after {
+    padding: 3px 6px;
+    font-size: 11px;
+    border-width: 1.5px;
+}
+
+.top-actions .avatar.has-tooltip:hover::after {
+    left: auto;
+    right: 0;
+    transform: none;
+}
+
+/* 「設定」や「一つ戻る」など、上に出したい場合 */
+.has-tooltip.tooltip-top:hover::after {
+    top: auto;
+    bottom: 115%;
+}
+
+
+/* ========================================
+   12. スマートフォン対応
+======================================== */
+
+@media (max-width: 760px) {
+    .login-roles {
+        grid-template-columns: 1fr;
+    }
+    .top {
+        padding: 0 12px;
+    }
+    .top-logo,
+    .top-actions {
+        width: auto;
+        min-width: auto;
+    }
+    .search-area {
+        display: none;
+    }
+    .layout {
+        grid-template-columns: 1fr;
+    }
+    .side {
+        border-right: 0;
+        border-bottom: 1px solid #ddd;
+    }
+    .main {
+        padding: 20px;
+    }
+    .profile-grid {
+        grid-template-columns: 1fr;
+    }
+}

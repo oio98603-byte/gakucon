@@ -1,0 +1,501 @@
+const STORAGE_KEY = "gakukon-html-site-v1";
+const ADMIN_AUTH_KEY = "gakukon-admin-logged-in";
+const USE_DB_ADMIN = true; // false: localStorage / true: MySQL(PHP)
+
+const ADMIN_DEMO = {
+  email: "admin@example.com",
+  password: "admin123"
+};
+
+function $(id) {
+  return document.getElementById(id);
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  }[char]));
+}
+
+function categoryName(category) {
+  if (category === "web") return "webデザイン";
+  if (category === "illustration") return "イラスト制作";
+  return category || "その他";
+}
+
+function loadLocalData() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!saved) {
+      return { jobs: [], students: [], companies: [], submissions: [], notifications: [] };
+    }
+    return {
+      ...saved,
+      jobs: Array.isArray(saved.jobs) ? saved.jobs : [],
+      students: Array.isArray(saved.students) ? saved.students : [],
+      companies: Array.isArray(saved.companies) ? saved.companies : [],
+      submissions: Array.isArray(saved.submissions) ? saved.submissions : [],
+      notifications: Array.isArray(saved.notifications) ? saved.notifications : []
+    };
+  } catch {
+    return { jobs: [], students: [], companies: [], submissions: [], notifications: [] };
+  }
+}
+
+function saveLocalData(dataObj) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(dataObj));
+}
+
+function isAdminLoggedIn() {
+  return sessionStorage.getItem(ADMIN_AUTH_KEY) === "true";
+}
+
+function setAdminLoggedIn(flag) {
+  if (flag) {
+    sessionStorage.setItem(ADMIN_AUTH_KEY, "true");
+  } else {
+    sessionStorage.removeItem(ADMIN_AUTH_KEY);
+  }
+}
+
+function requireAdminAuth() {
+  if (!isAdminLoggedIn()) {
+    location.href = "admin-login.html";
+    return false;
+  }
+  return true;
+}
+
+// --- 案件取得・削除（理由を投稿者へ送信） ---
+async function fetchAdminJobs() {
+  if (!USE_DB_ADMIN) return loadLocalData().jobs;
+  const res = await fetch("admin_jobs.php");
+  const json = await res.json();
+  return Array.isArray(json.jobs) ? json.jobs : [];
+}
+
+async function deleteAdminJobWithReason(job, reason) {
+  if (!USE_DB_ADMIN) {
+    const d = loadLocalData();
+    d.jobs = d.jobs.filter(j => String(j.id) !== String(job.id));
+    d.pending = Array.isArray(d.pending) ? d.pending.filter(id => String(id) !== String(job.id)) : [];
+
+    if (!Array.isArray(d.notifications)) {
+      d.notifications = [];
+    }
+    if (!Array.isArray(d.companyDeletionNotices)) {
+      d.companyDeletionNotices = [];
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+    const noticeText = `【管理者通知】投稿案件「${job.title || ""}」（${job.company || ""}）が削除されました。理由：${reason}`;
+
+    d.notifications.unshift({
+      text: noticeText,
+      date: today,
+      targetCompany: job.company || "",
+      reason: reason
+    });
+
+    d.companyDeletionNotices.unshift({
+      id: `del-notice-${Date.now()}`,
+      jobId: job.id,
+      jobTitle: job.title || "",
+      company: job.company || "",
+      reason: reason,
+      sentAt: today
+    });
+
+    saveLocalData(d);
+    return { success: true };
+  }
+
+  const res = await fetch("admin_jobs.php", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action: "delete",
+      id: job.id,
+      title: job.title || "",
+      company: job.company || "",
+      reason: reason
+    })
+  });
+  return await res.json();
+}
+
+// --- アナリティクスデータ取得 ---
+async function fetchAdminAnalyticsData() {
+  if (!USE_DB_ADMIN) {
+    const d = loadLocalData();
+    const totalUsers = (d.students.length || 0) + (d.companies.length || 0);
+    const totalJobReward = d.jobs.reduce((sum, j) => sum + Number(j.reward || 0), 0);
+    const siteRevenueTotal = Math.floor(totalJobReward * 0.1);
+    const monthRevenue = Math.floor(siteRevenueTotal * 0.35);
+
+    const months = ["5月", "6月", "7月", "8月", "9月", "10月"];
+    const revenueMonthly = [
+      Math.floor(siteRevenueTotal * 0.1),
+      Math.floor(siteRevenueTotal * 0.15),
+      Math.floor(siteRevenueTotal * 0.2),
+      Math.floor(siteRevenueTotal * 0.12),
+      Math.floor(siteRevenueTotal * 0.18),
+      monthRevenue
+    ];
+    const usersMonthly = [
+      Math.max(1, totalUsers - 5),
+      Math.max(2, totalUsers - 4),
+      Math.max(3, totalUsers - 3),
+      Math.max(4, totalUsers - 2),
+      Math.max(5, totalUsers - 1),
+      totalUsers
+    ];
+
+    return {
+      yearRevenue: siteRevenueTotal,
+      monthRevenue: monthRevenue,
+      totalUsers: totalUsers,
+      labels: months,
+      revenueData: revenueMonthly,
+      usersData: usersMonthly
+    };
+  }
+
+  try {
+    const res = await fetch("admin_analytics.php");
+    return await res.json();
+  } catch {
+    return { yearRevenue: 0, monthRevenue: 0, totalUsers: 0, labels: [], revenueData: [], usersData: [] };
+  }
+}
+
+// --- Canvas グラフ描画 ---
+function drawBarChart(canvasId, labels, dataValues, color = "#c71919") {
+  const canvas = $(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+
+  ctx.clearRect(0, 0, w, h);
+  if (!dataValues || dataValues.length === 0) return;
+
+  const padding = 35;
+  const chartW = w - padding * 2;
+  const chartH = h - padding * 2;
+  const maxVal = Math.max(...dataValues, 1) * 1.2;
+
+  ctx.strokeStyle = "#eee";
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = padding + (chartH / 4) * i;
+    ctx.beginPath();
+    ctx.moveTo(padding, y);
+    ctx.lineTo(w - padding, y);
+    ctx.stroke();
+  }
+
+  const barWidth = (chartW / dataValues.length) * 0.5;
+  const step = chartW / dataValues.length;
+
+  dataValues.forEach((val, i) => {
+    const barH = (val / maxVal) * chartH;
+    const x = padding + i * step + step / 2 - barWidth / 2;
+    const y = padding + chartH - barH;
+
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, barWidth, barH);
+
+    ctx.fillStyle = "#666";
+    ctx.font = "11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(labels[i] || "", x + barWidth / 2, h - 10);
+  });
+}
+
+function drawLineChart(canvasId, labels, dataValues, color = "#222") {
+  const canvas = $(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+
+  ctx.clearRect(0, 0, w, h);
+  if (!dataValues || dataValues.length === 0) return;
+
+  const padding = 35;
+  const chartW = w - padding * 2;
+  const chartH = h - padding * 2;
+  const maxVal = Math.max(...dataValues, 1) * 1.2;
+  const step = chartW / (dataValues.length - 1 || 1);
+
+  ctx.strokeStyle = "#eee";
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = padding + (chartH / 4) * i;
+    ctx.beginPath();
+    ctx.moveTo(padding, y);
+    ctx.lineTo(w - padding, y);
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+
+  const points = [];
+  dataValues.forEach((val, i) => {
+    const x = padding + i * step;
+    const y = padding + chartH - (val / maxVal) * chartH;
+    points.push({ x, y });
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  points.forEach((pt, i) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#666";
+    ctx.font = "11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(labels[i] || "", pt.x, h - 10);
+  });
+}
+
+// --- 管理者ログイン画面 ---
+function setupAdminLogin() {
+  const form = $("adminLoginForm");
+  if (!form) return;
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const email = $("adminEmail").value.trim();
+    const password = $("adminPassword").value;
+    const errorEl = $("adminLoginError");
+
+    if (email === ADMIN_DEMO.email && password === ADMIN_DEMO.password) {
+      errorEl?.classList.add("hidden");
+      setAdminLoggedIn(true);
+      location.href = "admin.html";
+    } else {
+      errorEl?.classList.remove("hidden");
+    }
+  });
+}
+
+// --- モーダル制御 ---
+function openJobDetailModal(job) {
+  const modal = $("jobDetailModal");
+  if (!modal || !job) return;
+
+  if ($("detailModalCategory")) $("detailModalCategory").textContent = categoryName(job.category);
+  if ($("detailModalTitle")) $("detailModalTitle").textContent = job.title || "案件名なし";
+  if ($("detailModalCompany")) $("detailModalCompany").textContent = `投稿者（企業）：${job.company || "未設定"}`;
+  if ($("detailModalReward")) $("detailModalReward").textContent = `¥${Number(job.reward || 0).toLocaleString()}`;
+  if ($("detailModalDeadline")) $("detailModalDeadline").textContent = job.deadline || "未設定";
+  if ($("detailModalId")) $("detailModalId").textContent = String(job.id ?? "-");
+  if ($("detailModalDescription")) {
+    $("detailModalDescription").textContent = job.detail || "詳細説明はありません。";
+  }
+
+  modal.classList.remove("hidden");
+}
+
+function closeJobDetailModal() {
+  $("jobDetailModal")?.classList.add("hidden");
+}
+
+// --- 管理ダッシュボードメイン ---
+function setupAdminDashboard() {
+  if (!requireAdminAuth()) return;
+
+  let currentTab = "jobs";
+  let currentJobsCache = [];
+  let pendingDeleteJob = null;
+
+  const listEl = $("adminList");
+  const analyticsEl = $("adminAnalytics");
+  const searchEl = $("adminSearch");
+  const searchAreaEl = document.querySelector(".search-area");
+  const headingEl = $("adminHeading");
+  const subHeadingEl = $("adminSubHeading");
+
+  $("adminLogout")?.addEventListener("click", () => {
+    setAdminLoggedIn(false);
+    location.href = "admin-login.html";
+  });
+
+  $("closeDetailModal")?.addEventListener("click", closeJobDetailModal);
+  $("jobDetailModal")?.addEventListener("click", e => {
+    if (e.target === $("jobDetailModal")) closeJobDetailModal();
+  });
+
+  function openDeleteReasonModal(job) {
+    pendingDeleteJob = job;
+    const modal = $("deleteReasonModal");
+    const infoEl = $("deleteTargetInfo");
+    const inputEl = $("deleteReasonInput");
+    const errorEl = $("deleteReasonError");
+
+    if (infoEl) {
+      infoEl.textContent = `対象案件：「${job.title || ""}」（投稿者：${job.company || "不明"}）`;
+    }
+    if (inputEl) inputEl.value = "";
+    if (errorEl) {
+      errorEl.textContent = "";
+      errorEl.classList.add("hidden");
+    }
+    modal?.classList.remove("hidden");
+    inputEl?.focus();
+  }
+
+  function closeDeleteReasonModal() {
+    pendingDeleteJob = null;
+    $("deleteReasonModal")?.classList.add("hidden");
+  }
+
+  $("cancelDeleteModal")?.addEventListener("click", closeDeleteReasonModal);
+  $("deleteReasonModal")?.addEventListener("click", e => {
+    if (e.target === $("deleteReasonModal")) closeDeleteReasonModal();
+  });
+
+  $("deleteReasonForm")?.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!pendingDeleteJob) return;
+
+    const reasonInput = $("deleteReasonInput");
+    const errorEl = $("deleteReasonError");
+    const reason = (reasonInput?.value || "").trim();
+
+    if (!reason) {
+      if (errorEl) {
+        errorEl.textContent = "削除理由を入力してください。";
+        errorEl.classList.remove("hidden");
+      }
+      return;
+    }
+
+    const result = await deleteAdminJobWithReason(pendingDeleteJob, reason);
+    if (result && result.success) {
+      const targetCompany = pendingDeleteJob.company || "投稿者";
+      closeDeleteReasonModal();
+      alert(`案件を削除し、削除理由を「${targetCompany}」へ送信しました。`);
+      renderJobs(searchEl?.value || "");
+    } else {
+      if (errorEl) {
+        errorEl.textContent = result?.message || "削除または理由送信に失敗しました。";
+        errorEl.classList.remove("hidden");
+      }
+    }
+  });
+
+  async function renderJobs(keyword = "") {
+    if (headingEl) headingEl.textContent = "案件一覧・削除";
+    if (subHeadingEl) {
+      subHeadingEl.textContent = `データソース：${USE_DB_ADMIN ? "MySQL (admin_jobs.php)" : "localStorage"} ｜ 詳細確認と理由付き削除が可能`;
+    }
+
+    let jobs = await fetchAdminJobs();
+    currentJobsCache = jobs;
+
+    const q = keyword.trim().toLowerCase();
+    if (q) {
+      jobs = jobs.filter(j =>
+        `${j.title || ""} ${j.company || ""} ${j.category || ""} ${j.detail || ""}`.toLowerCase().includes(q)
+      );
+    }
+
+    if (!listEl) return;
+    if (!jobs.length) {
+      listEl.innerHTML = `<div class="empty">表示できる案件がありません。</div>`;
+      return;
+    }
+
+    listEl.innerHTML = jobs.map(job => `
+      <article class="job-card" style="cursor: default;">
+        <span class="tag">${escapeHtml(categoryName(job.category))}</span>
+        <h3>${escapeHtml(job.title || "")}</h3>
+        <div class="job-company">${escapeHtml(job.company || "")}</div>
+        <div class="reward">¥${Number(job.reward || 0).toLocaleString()}</div>
+        <div class="deadline">募集終了：${escapeHtml(job.deadline || "未設定")}</div>
+        <div class="card-actions" style="flex-wrap: wrap;">
+          <button type="button" class="detail-button" data-view-job="${escapeHtml(job.id)}">詳細を見る</button>
+          <button type="button" class="delete-button" data-del-job="${escapeHtml(job.id)}" style="background-color: #c71919; color: #fff; border: none; padding: 9px 14px; border-radius: 8px;">削除する</button>
+        </div>
+      </article>
+    `).join("");
+
+    listEl.querySelectorAll("[data-view-job]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.viewJob;
+        const targetJob = currentJobsCache.find(j => String(j.id) === String(id));
+        openJobDetailModal(targetJob);
+      });
+    });
+
+    listEl.querySelectorAll("[data-del-job]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.delJob;
+        const targetJob = currentJobsCache.find(j => String(j.id) === String(id));
+        if (!targetJob) return;
+        openDeleteReasonModal(targetJob);
+      });
+    });
+  }
+
+  async function renderAnalytics() {
+    if (headingEl) headingEl.textContent = "売上・アナリティクス";
+    if (subHeadingEl) subHeadingEl.textContent = `データソース：${USE_DB_ADMIN ? "MySQL (admin_analytics.php)" : "localStorage"}`;
+
+    const data = await fetchAdminAnalyticsData();
+
+    if ($("anaYearRevenue")) $("anaYearRevenue").textContent = `¥${Number(data.yearRevenue || 0).toLocaleString()}`;
+    if ($("anaMonthRevenue")) $("anaMonthRevenue").textContent = `¥${Number(data.monthRevenue || 0).toLocaleString()}`;
+    if ($("anaTotalUsers")) $("anaTotalUsers").textContent = `${Number(data.totalUsers || 0).toLocaleString()} 人`;
+
+    drawBarChart("revenueChart", data.labels || [], data.revenueData || [], "#c71919");
+    drawLineChart("usersChart", data.labels || [], data.usersData || [], "#222222");
+  }
+
+  function refreshCurrentTab() {
+    const q = searchEl?.value || "";
+
+    if (currentTab === "analytics") {
+      listEl?.classList.add("hidden");
+      analyticsEl?.classList.remove("hidden");
+      if (searchAreaEl) searchAreaEl.style.visibility = "hidden";
+      renderAnalytics();
+    } else {
+      listEl?.classList.remove("hidden");
+      analyticsEl?.classList.add("hidden");
+      if (searchAreaEl) searchAreaEl.style.visibility = "visible";
+      renderJobs(q);
+    }
+  }
+
+  document.querySelectorAll("[data-admin-tab]").forEach(tabBtn => {
+    tabBtn.addEventListener("click", () => {
+      document.querySelectorAll("[data-admin-tab]").forEach(b => b.classList.remove("active"));
+      tabBtn.classList.add("active");
+      currentTab = tabBtn.dataset.adminTab;
+      refreshCurrentTab();
+    });
+  });
+
+  searchEl?.addEventListener("input", refreshCurrentTab);
+  refreshCurrentTab();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const page = document.body.dataset.page;
+  if (page === "admin-login") setupAdminLogin();
+  if (page === "admin") setupAdminDashboard();
+});

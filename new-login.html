@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>新規登録 | 学コン</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="login-screen">
+    <div class="login-box login-small">
+      <a class="back-link" href="index.html">← アカウント選択に戻る</a>
+      <div class="logo big">学コン</div>
+      <h1 class="logo big">新規登録</h1>
+
+      <!-- 区分（学生/企業）選択ボタン -->
+      <div class="role-selector">
+        <label class="role-option">
+          <input type="radio" name="registerRole" value="student" checked>
+          <span>🎓 学生</span>
+        </label>
+        <label class="role-option">
+          <input type="radio" name="registerRole" value="company">
+          <span>🏢 企業</span>
+        </label>
+      </div>
+
+      <form id="registerForm" class="form">
+        <label>
+          <span id="regNameLabel">氏名（学生の場合は本名）</span>
+          <input id="regName" type="text" placeholder="例：山田 太郎" required>
+        </label>
+
+        <label>
+          <span id="regEmailLabel">メールアドレス（学生は学校メール推奨）</span>
+          <input id="regEmail" type="email" placeholder="例：taro@example.ac.jp" required>
+        </label>
+
+        <!-- 学生向け確認項目 -->
+        <div id="studentVerifyFields" class="verify-box">
+          <div class="verify-box-title">学生在籍確認<br>（学校メール または 学籍情報＋学生証で判定）</div>
+
+          <label>
+            学校名
+            <input id="regSchool" type="text" placeholder="例：長野ICT専門学校">
+          </label>
+
+          <label>
+            学科・学年
+            <input id="regDept" type="text" placeholder="例：ICT科 2年">
+          </label>
+
+          <label>
+            学籍番号
+            <input id="regStudentId" type="text" placeholder="例：2501001">
+          </label>
+
+          <label>
+            学生証の提示（表面画像：JPG / PNG / WebP・5MB以下）
+            <input id="regStudentCard" type="file" accept="image/*">
+          </label>
+          <div id="regStudentCardPreview" class="preview"></div>
+
+          <label class="setting-row" style="padding: 6px 0; border-bottom: none;">
+            <span>現在在籍中の学生であることを確認・申告します</span>
+            <input id="regStudentConfirm" type="checkbox">
+          </label>
+        </div>
+
+        <!-- 企業向け実在確認項目 -->
+        <div id="companyVerifyFields" class="verify-box hidden">
+          <div class="verify-box-title">企業実在確認<br>（13桁法人番号 ＋ 企業情報で判定）</div>
+
+          <label>
+            企業名（登記上の正式名称）
+            <input id="regCompanyName" type="text" placeholder="例：株式会社ネファ">
+          </label>
+
+          <label>
+            法人番号（13桁・半角数字）
+            <input id="regCorporateNumber" type="text" maxlength="13" inputmode="numeric" placeholder="例：1000012010001">
+          </label>
+
+          <label>
+            企業公式WebサイトURL(ある場合)
+            <input id="regCompanyUrl" type="url" placeholder="例：https://example.co.jp">
+          </label>
+
+          <label>
+            登記上の所在地（都道府県・市区町村）
+            <input id="regCompanyAddress" type="text" placeholder="例：長野県長野市〇〇1-2-3">
+          </label>
+
+          <label class="setting-row" style="padding: 6px 0; border-bottom: none;">
+            <span>実在する法人・事業者であり、案件掲載権限を有することを申告します</span>
+            <input id="regCompanyConfirm" type="checkbox">
+          </label>
+        </div>
+
+        <label>
+          パスワード
+          <input id="regPassword" type="password" placeholder="4文字以上" required>
+        </label>
+
+        <label>
+          パスワード（再入力）
+          <input id="regPasswordConfirm" type="password" placeholder="もう一度入力してください" required>
+        </label>
+
+        <p id="registerError" class="error hidden"></p>
+
+        <button type="submit" class="ok-button">新規登録</button>
+      </form>
+    </div>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

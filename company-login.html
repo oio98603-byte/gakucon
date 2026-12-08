@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>企業ログイン | 学コン</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="login-screen">
+    <div class="login-box login-small">
+      <a class="back-link" href="index.html">← アカウント選択に戻る</a>
+      <div class="logo big">学コン</div>
+      <h1 class="logo big">企業ログイン</h1>
+
+      <form id="companyLoginForm" class="form">
+        <label>
+          メールアドレス
+          <input id="companyEmail" type="email" value="company@example.com" required>
+        </label>
+
+        <label>
+          パスワード
+          <input id="companyPassword" type="password" value="demo123" required>
+        </label>
+
+        <p id="companyLoginError" class="error hidden">
+          メールアドレスまたはパスワードが違います。
+        </p>
+
+        <button type="submit" class="ok-button">ログイン</button>
+      </form>
+
+      <p class="demo-text">デモ：company@example.com / demo123</p>
+    </div>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

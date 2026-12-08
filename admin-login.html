@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>管理者ログイン | 学コン</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="admin-login">
+  <main class="login-screen">
+    <div class="login-box login-small">
+      <a class="back-link" href="index.html">← アカウント選択に戻る</a>
+      <div class="logo" style="text-align: center;">
+        <img
+          src="image/gakucon-black.webp"
+          alt="学コン"
+          class="logo-img"
+          style="display: block; margin: 0 auto; height: 90px; width: auto; transform: translateY(8px);"
+        >
+      </div>
+      <h1 class="logo big">管理者ログイン</h1>
+
+      <form id="adminLoginForm" class="form">
+        <label>
+          管理者ID / メールアドレス
+          <input id="adminEmail" type="text" value="admin@example.com" required>
+        </label>
+
+        <label>
+          パスワード
+          <input id="adminPassword" type="password" value="admin123" required>
+        </label>
+
+        <p id="adminLoginError" class="error hidden">
+          管理者IDまたはパスワードが違います。
+        </p>
+
+        <button type="submit" class="ok-button">ログイン</button>
+      </form>
+
+      <p class="demo-text">デモ：admin@example.com / admin123</p>
+    </div>
+  </main>
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>管理画面 | 学コン</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="admin">
+  <header class="top">
+    <div class="top-logo">
+      <a href="admin.html" class="logo"><img src="image/gakucon-black.webp" alt="学コン" class="logo-img"></a>
+    </div>
+
+    <div class="search-area">
+      <div class="search">
+        <span>⌕</span>
+        <input id="adminSearch" type="text" placeholder="案件名・企業名・カテゴリーで検索" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <span class="mode-label">管理者</span>
+      <button type="button" id="adminLogout" class="detail-button">ログアウト</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="side">
+      <nav class="menu">
+        <button type="button" class="menu-title active" data-admin-tab="jobs">案件一覧・削除</button>
+        <button type="button" class="menu-title" data-admin-tab="analytics">売上・アナリティクス</button>
+      </nav>
+
+      <div class="side-bottom">
+        <a href="index.html" class="side-button icon-link has-tooltip tooltip-top" data-tooltip="トップへ">←</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="view-head">
+        <div>
+          <h1 id="adminHeading">案件一覧・削除</h1>
+          <p id="adminSubHeading">登録されている案件の詳細確認や削除（理由送信）ができます。</p>
+        </div>
+      </section>
+
+      <!-- 案件一覧用 -->
+      <div id="adminList" class="job-list"></div>
+
+      <!-- アナリティクス用表示エリア（初期状態は隠す） -->
+      <div id="adminAnalytics" class="hidden">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px;">
+          <div class="job-card" style="cursor: default;">
+            <small class="muted">年間サイト収益 (手数料10%)</small>
+            <div id="anaYearRevenue" class="reward" style="color: #c71919; font-size: 26px; margin-top: 4px;">¥0</div>
+          </div>
+          <div class="job-card" style="cursor: default;">
+            <small class="muted">今月サイト収益 (手数料10%)</small>
+            <div id="anaMonthRevenue" class="reward" style="color: #222; font-size: 26px; margin-top: 4px;">¥0</div>
+          </div>
+          <div class="job-card" style="cursor: default;">
+            <small class="muted">総利用者数（学生＋企業）</small>
+            <div id="anaTotalUsers" class="reward" style="color: #222; font-size: 26px; margin-top: 4px;">0 人</div>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px;">
+          <div class="job-card" style="cursor: default;">
+            <h3>月別サイト収益推移（円）</h3>
+            <canvas id="revenueChart" width="400" height="220" style="width: 100%; height: 220px; margin-top: 10px;"></canvas>
+          </div>
+          <div class="job-card" style="cursor: default;">
+            <h3>月別累計利用者数推移（人）</h3>
+            <canvas id="usersChart" width="400" height="220" style="width: 100%; height: 220px; margin-top: 10px;"></canvas>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 案件詳細モーダル -->
+  <div id="jobDetailModal" class="hidden" style="position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 200; display: grid; place-items: center; padding: 16px;">
+    <div class="detail-card" style="width: min(600px, 95vw); max-height: 85vh; overflow-y: auto; position: relative;">
+      <span id="detailModalCategory" class="tag">カテゴリー</span>
+      <h2 id="detailModalTitle" style="margin-top: 8px; font-size: 22px; border-bottom: none;">案件名</h2>
+      <p id="detailModalCompany" class="job-company" style="margin-bottom: 16px; font-weight: bold;">企業名</p>
+
+      <div class="detail-meta">
+        <div class="meta"><small>報酬</small><strong id="detailModalReward">¥0</strong></div>
+        <div class="meta"><small>募集終了</small><strong id="detailModalDeadline">-</strong></div>
+        <div class="meta"><small>案件ID</small><span id="detailModalId">-</span></div>
+      </div>
+
+      <h2>案件詳細</h2>
+      <p id="detailModalDescription" class="detail-description" style="margin-bottom: 20px;"></p>
+
+      <div class="detail-actions">
+        <button type="button" id="closeDetailModal" class="action-button secondary">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 削除理由入力モーダル -->
+  <div id="deleteReasonModal" class="hidden" style="position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 210; display: grid; place-items: center; padding: 16px;">
+    <div class="detail-card" style="width: min(520px, 95vw);">
+      <h2 style="margin-bottom: 8px; border-bottom: none;">案件の削除と理由の送信</h2>
+      <p id="deleteTargetInfo" class="muted" style="margin-top: 0; margin-bottom: 16px; font-size: 14px;"></p>
+
+      <form id="deleteReasonForm" class="form">
+        <label>
+          削除理由（募集の投稿者へ送信されます）
+          <textarea id="deleteReasonInput" rows="4" required placeholder="例：掲載規約に違反する内容が含まれているため削除しました。修正の上、再度ご投稿ください。"></textarea>
+        </label>
+        <p id="deleteReasonError" class="error hidden"></p>
+        <div class="detail-actions" style="margin-top: 8px;">
+          <button type="button" id="cancelDeleteModal" class="action-button secondary">キャンセル</button>
+          <button type="submit" class="action-button primary">理由を送信して削除する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

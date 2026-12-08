@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>案件投稿 | 学コン</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="post-job">
+  <header class="top">
+    <div class="top-logo">
+       <a href="company.html" class="logo"><img src="image/gakucon-black.webp" alt="学コン" class="logo-img"></a>
+    </div>
+    <div class="top-actions">
+      <a href="company.html" class="back-link top-back">← 戻る</a>
+    </div>
+  </header>
+
+  <main class="detail-page">
+    <div class="post-card">
+      <div class="post-title" id="postJobTitle">新規投稿</div>
+      <div class="post-redline"></div>
+
+      <form id="postForm" class="form">
+        <label>
+          仕事内容
+          <select id="category" required>
+            <option value="web">Web制作</option>
+            <option value="illustration">イラスト制作</option>
+            <option value="other">その他</option>
+          </select>
+        </label>
+
+        <label>
+          案件名
+          <input id="jobTitle" maxlength="60" required placeholder="例：企業ホームページのデザイン制作">
+        </label>
+
+        <label>
+          募集期間
+          <input id="deadline" type="date" required>
+        </label>
+
+        <label>
+          値段
+          <div class="money">
+            <b>¥</b>
+            <input id="price" type="number" min="0" step="1000" required placeholder="20000">
+          </div>
+        </label>
+        <div id="priceHelp" class="help-text">Webデザイン：最低20,000円</div>
+
+        <label>
+          詳細
+          <textarea id="detail" rows="6" required placeholder="依頼内容や納品物などを入力してください。"></textarea>
+        </label>
+
+        <label>
+          追加資料・参考資料
+          <input id="url" type="url" placeholder="URL（任意）">
+        </label>
+
+        <label>
+          参考画像
+          <input id="image" type="file" accept="image/*">
+        </label>
+
+        <div id="preview" class="preview"></div>
+        <div id="postError" class="error hidden"></div>
+
+        <button type="submit" class="ok-button">O K</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

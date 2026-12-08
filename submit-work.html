@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>制作物提出 | 学コン</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="submit-work">
+  <header class="top">
+    <div class="top-logo">
+      <a href="student.html" class="logo"><img src="image/gakucon-black.webp" alt="学コン" class="logo-img"></a>
+    </div>
+    <div class="top-actions">
+      <a href="student-applications.html" class="back-link top-back">← 応募履歴へ戻る</a>
+    </div>
+  </header>
+
+  <main class="detail-page">
+    <div class="post-card">
+      <div class="post-title">制作物の提出</div>
+      <div class="post-redline"></div>
+      <p id="submissionTargetJob" class="muted" style="margin-top: -12px; margin-bottom: 20px;">読み込み中...</p>
+
+      <form id="submissionForm" class="form">
+        <input type="hidden" id="subJobId">
+        <input type="hidden" id="subJobTitle">
+        <input type="hidden" id="subCompany">
+
+        <label>
+          制作物・ポートフォリオURL（Figmaリンクなど・任意）
+          <input id="subWorkUrl" type="url" placeholder="https://www.figma.com/... や https://...">
+        </label>
+
+        <label>
+          制作物画像（PNG / JPG / WEBP / GIF・任意）
+          <input id="subImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+        </label>
+        <div id="subImagePreview" class="preview"></div>
+
+        <label>
+          提出コメント・工夫した点
+          <textarea id="subNote" rows="5" required placeholder="制作した内容や確認してほしいポイントを入力してください。"></textarea>
+        </label>
+
+        <p id="submissionError" class="error hidden"></p>
+
+        <button type="submit" class="ok-button">制作物を提出する</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

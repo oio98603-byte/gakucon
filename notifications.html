@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>通知 | 学コン</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="notifications">
+  <header class="top">
+    <div class="top-logo">
+      <a href="student.html" id="notificationsHome" class="logo">
+        <img src="image/gakucon-black.webp" alt="学コン" class="logo-img">
+      </a>
+    </div>
+    <div class="top-actions">
+      <a href="student.html" id="notificationsBack" class="back-link top-back">← 戻る</a>
+    </div>
+  </header>
+
+  <main class="simple-page">
+    <div class="simple-box" style="max-width: 780px; padding: 24px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid #ececef; margin-bottom: 16px;">
+        <div>
+          <h1 style="margin: 0; font-size: 22px;">通知一覧</h1>
+          <p class="muted" style="margin: 4px 0 0; font-size: 13px;">案件の応募・提出・報酬確定や振込状況をお知らせします。</p>
+        </div>
+        <button type="button" id="clearNotificationsBtn" class="hold-button" style="padding: 8px 14px; font-size: 13px;">表示中の通知を削除</button>
+      </div>
+
+      <div id="notificationsQuickLinks" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px;"></div>
+      <div id="notificationsList" style="display: flex; flex-direction: column; gap: 12px;"></div>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

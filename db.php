@@ -1,5 +1,4 @@
 <?php
-// $host = '192.168.0.7';
 $host = 'localhost';
 $dbname = 'gakucon';
 $user = 'root';

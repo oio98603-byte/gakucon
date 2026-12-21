@@ -37,18 +37,27 @@
         </label>
 
         <label>
-          募集期間
+          応募締切日（学生が応募できる期限）
           <input id="deadline" type="date" required>
         </label>
 
         <label>
-          値段
+          提出期限日（制作物の納品期限・応募締切日以降）
+          <input id="deliveryDeadline" type="date" required>
+        </label>
+        <div class="help-text">※ギリギリの応募でも制作時間を確保できるよう、応募締切日より後の日付を設定してください。</div>
+
+        <label>
+          学生への報酬金額
           <div class="money">
             <b>¥</b>
             <input id="price" type="number" min="0" step="1000" required placeholder="20000">
           </div>
         </label>
         <div id="priceHelp" class="help-text">Webデザイン：最低20,000円</div>
+        <div id="feeBreakdown" class="help-text" style="background: #f9f9fb; padding: 10px 12px; border-radius: 8px; line-height: 1.7;">
+          学生報酬額：¥0 ／ 本部手数料（10%）：¥0 ／ <strong>企業お支払い合計：¥0</strong>
+        </div>
 
         <label>
           詳細

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>修正依頼 | 学コン</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="revision-request" class="company-theme">
+  <header class="topbar">
+    <a class="brand" href="company.html">学コン</a>
+    <div class="top-actions">
+      <a class="ghost-button" href="seisaku-kakunin.html">制作物確認へ戻る</a>
+    </div>
+  </header>
+
+  <main class="simple-page">
+    <section class="simple-box" style="max-width: 680px; margin: 24px auto;">
+      <h1>修正依頼の作成</h1>
+      <p id="revisionTargetInfo" class="muted">対象データを読み込んでいます...</p>
+
+      <form id="revisionForm" class="form" style="margin-top: 16px;">
+        <label>修正箇所・カテゴリ
+          <select id="revisionCategory">
+            <option value="デザイン・レイアウト">デザイン・レイアウト</option>
+            <option value="文言・情報修正">文言・情報修正</option>
+            <option value="仕様・要件不足">仕様・要件不足</option>
+            <option value="データ形式・URL不備">データ形式・URL不備</option>
+            <option value="その他">その他</option>
+          </select>
+        </label>
+
+        <label>再提出の希望期限（任意）
+          <input type="date" id="revisionDeadline">
+        </label>
+
+        <label>修正指示・コメント（必須）
+          <textarea id="revisionComment" rows="6" placeholder="例：ヒーローセクションの文字サイズを大きくし、問い合わせボタンをファーストビュー内に配置してください。" required></textarea>
+        </label>
+
+        <p id="revisionError" class="error hidden"></p>
+
+        <div class="card-actions" style="margin-top: 12px;">
+          <button type="submit" id="revisionSubmitBtn" class="detail-button">修正依頼を送信する</button>
+          <a href="seisaku-kakunin.html" class="hold-button" style="text-decoration: none; display: inline-flex; align-items: center;">キャンセル</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>サポート・ヘルプ | 学コン</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="help">
+  <header class="top">
+    <div class="top-logo">
+      <a href="student.html" id="helpHome" class="logo">
+        <img src="image/gakucon-black.webp" alt="学コン" class="logo-img">
+      </a>
+    </div>
+    <div class="top-actions">
+      <a href="student.html" id="helpBack" class="back-link top-back">← 戻る</a>
+    </div>
+  </header>
+
+  <main class="help-wrap">
+    <section class="help-card">
+      <h1>サポート・ヘルプ</h1>
+      <p class="muted help-lead">
+        学コンのご利用手順、よくある質問、お問い合わせ窓口をまとめています。
+      </p>
+    </section>
+
+    <section class="help-card">
+      <h2>ご利用の流れ</h2>
+      <div class="help-tabs">
+        <button type="button" class="help-tab active" data-flow-tab="student">学生の方</button>
+        <button type="button" class="help-tab" data-flow-tab="company">企業の方</button>
+      </div>
+
+      <ol id="flowStudent" class="help-steps">
+        <li><strong>アカウント登録・学生認証：</strong>学校ドメインメール、または学校名・学科・学籍番号と学生証画像を登録して認証を完了します。</li>
+        <li><strong>案件検索・応募：</strong>一覧やカテゴリー絞り込みから案件を探し、応募締切日までに応募します。気になる案件は「保留する」で保存できます。</li>
+        <li><strong>制作物の提出：</strong>応募履歴の「制作物を提出」から、提出期限日までに制作物URLや画像・コメントを提出します。</li>
+        <li><strong>検収・報酬受取：</strong>企業の検収と本部への入金確認が完了すると、設定画面の「報酬受取口座」に登録した口座へ報酬が振り込まれます。</li>
+      </ol>
+
+      <ol id="flowCompany" class="help-steps hidden">
+        <li><strong>アカウント登録・企業認証：</strong>13桁の法人番号や登記上の所在地などの企業情報を登録して実在確認を完了します。</li>
+        <li><strong>案件の投稿：</strong>右下の投稿ボタンから、仕事内容・応募締切日・提出期限日・学生報酬額・詳細を入力して公開します。</li>
+        <li><strong>応募確認・制作物検収：</strong>「応募状況」で応募学生を確認し、提出された制作物を「制作物確認」画面で確認（確認済み／修正依頼）します。</li>
+        <li><strong>本部口座へのお支払い：</strong>検収完了後、案内される学コン本部口座へ「学生報酬額＋本部手数料（10%）」をお振込みいただき、振込報告を行います。</li>
+      </ol>
+    </section>
+
+    <section class="help-card">
+      <h2>よくある質問（FAQ）</h2>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>「応募締切日」と「提出期限日」の違いは何ですか？</summary>
+          <p>応募締切日は学生が案件に応募できる期限、提出期限日は制作物を納品する最終期限です。制作時間を確保できるよう、提出期限日は応募締切日以降の日付が設定されます。</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>学生認証が「未確認」のままでも応募できますか？</summary>
+          <p>応募には学生認証が必要です。設定画面のプロフィールから、学校名・学科・学籍番号の入力と学生証画像のアップロードを行ってください。</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>報酬はどのように受け取れますか？</summary>
+          <p>企業が制作物を「確認済み」にし、学コン本部への入金確認が完了した後、設定画面の「報酬受取口座」に登録した銀行口座へ振り込まれます。</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>企業側の手数料はいくらかかりますか？</summary>
+          <p>学生への報酬額に対し、本部手数料10%を加算した合計金額をお支払いいただきます（投稿画面・制作物確認画面に内訳が表示されます）。</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>制作物の提出後に「修正依頼」が来た場合はどうすればよいですか？</summary>
+          <p>応募履歴画面の「提出内容を更新」ボタンから、修正後のURLや画像・コメントを入力して再提出できます。</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="help-card">
+      <h2>禁止事項・利用ルール</h2>
+      <ul class="rule-list">
+        <li><strong>直接取引の禁止：</strong>学コンを介さない外部での直接契約や金銭のやり取りは禁止しています。</li>
+        <li><strong>権利侵害・規約違反の禁止：</strong>第三者の著作権・肖像権を侵害する提出物や、規約に反する案件掲載は削除対象となります。</li>
+        <li><strong>無断放置・キャンセルの禁止：</strong>応募・提出後の長期間の連絡不通や無断キャンセルはお控えください。</li>
+      </ul>
+    </section>
+
+    <section class="help-card">
+      <h2>お問い合わせ・不具合報告</h2>
+      <p class="muted help-contact-note">
+        解決しない場合は下記フォーム、または運営窓口（support@example.com）までご連絡ください。
+      </p>
+
+      <form id="helpContactForm" class="form">
+        <label>
+          お問い合わせ種別
+          <select id="helpCategory" required>
+            <option value="こここ">使い方・仕様に関する質問</option>
+            <option value="bug">不具合・表示エラーの報告</option>
+            <option value="report">規約違反・トラブルの通報</option>
+            <option value="account">認証・アカウントについて</option>
+          </select>
+        </label>
+
+        <label>
+          返信先メールアドレス
+          <input id="helpEmail" type="email" required placeholder="例：user@example.com">
+        </label>
+
+        <label>
+          お問い合わせ内容
+          <textarea id="helpMessage" rows="4" required placeholder="発生している状況や該当の案件名などをご記入ください。"></textarea>
+        </label>
+
+        <p id="helpContactDone" class="help-status hidden"></p>
+        <button type="submit" class="ok-button">送信する</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

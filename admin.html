@@ -15,7 +15,7 @@
     <div class="search-area">
       <div class="search">
         <span>⌕</span>
-        <input id="adminSearch" type="text" placeholder="案件名・企業名・カテゴリーで検索" autocomplete="off">
+        <input id="adminSearch" type="text" placeholder="案件名・企業名・ユーザー名で検索" autocomplete="off">
       </div>
     </div>
 
@@ -30,12 +30,16 @@
       <nav class="menu">
         <button type="button" class="menu-title active" data-admin-tab="jobs">案件一覧・削除</button>
         <button type="button" class="menu-title" data-admin-tab="analytics">売上・アナリティクス</button>
+        <button type="button" class="menu-title" data-admin-tab="login-history">最終ログイン履歴</button>
+        <button type="button" class="menu-title" data-admin-tab="reports">通報管理</button>
+        <button type="button" class="menu-title" data-admin-tab="inquiries">お問い合わせ</button>
+        <button type="button" class="menu-title" data-admin-link="admin-payout.html">振込・出金管理</button>
       </nav>
 
       <div class="side-bottom">
         <a href="index.html" class="side-button icon-link has-tooltip tooltip-top" data-tooltip="トップへ">←</a>
       </div>
-    </aside>
+    </aside>  
 
     <main class="main">
       <section class="view-head">
@@ -48,7 +52,10 @@
       <!-- 案件一覧用 -->
       <div id="adminList" class="job-list"></div>
 
-      <!-- アナリティクス用表示エリア（初期状態は隠す） -->
+      <!-- 最終ログイン履歴・通報管理用 -->
+      <div id="adminExtraList" class="job-list hidden"></div>
+
+      <!-- アナリティクス用表示エリア -->
       <div id="adminAnalytics" class="hidden">
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px;">
           <div class="job-card" style="cursor: default;">

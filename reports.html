@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>通報送信 | 学コン</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="reports">
+  <main class="reports-page">
+    <header class="reports-header">
+      <div>
+        <h1>通報送信</h1>
+        <p>規約違反・不適切な案件やメッセージ・不正行為を運営事務局へ通報します</p>
+      </div>
+      <div class="reports-nav">
+        <a id="reportsHome" href="student.html" class="report-btn primary">ホームへ戻る</a>
+        <a id="reportsBack" href="student.html" class="report-btn">戻る</a>
+      </div>
+    </header>
+
+    <section class="report-card">
+      <h2>通報を送信する</h2>
+      <form id="reportCreateForm">
+        <div class="report-form-grid">
+          <div class="report-field">
+            <label for="reportReason">通報理由</label>
+            <select id="reportReason">
+              <option value="規約違反・不適切な内容">規約違反・不適切な内容</option>
+              <option value="報酬未払い・条件相違">報酬未払い・条件相違</option>
+              <option value="ハラスメント・迷惑行為">ハラスメント・迷惑行為</option>
+              <option value="スパム・虚偽情報">スパム・虚偽情報</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+
+          <div class="report-field">
+            <label for="reportTargetType">対象種別</label>
+            <select id="reportTargetType">
+              <option value="案件">案件</option>
+              <option value="企業">企業</option>
+              <option value="学生">学生</option>
+              <option value="メッセージ">メッセージ</option>
+            </select>
+          </div>
+
+          <div class="report-field">
+            <label for="reportTargetName">対象名・案件名</label>
+            <input type="text" id="reportTargetName" placeholder="例：スパゲティの試食会" required>
+          </div>
+
+          <div class="report-field">
+            <label for="reportReporterName">通報者名（任意）</label>
+            <input type="text" id="reportReporterName" placeholder="未入力時はログイン名">
+          </div>
+
+          <div class="report-field full">
+            <label for="reportDescription">通報内容・経緯</label>
+            <textarea id="reportDescription" placeholder="具体的な状況や日時、該当箇所などを入力してください。" required></textarea>
+          </div>
+        </div>
+
+        <div class="report-form-actions">
+          <button type="submit" class="report-btn primary">通報を送信する</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

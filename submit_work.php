@@ -51,6 +51,10 @@ try {
                     student_school = :student_school,
                     student_dept = :student_dept,
                     reward = :reward,
+                    payout_status = CASE
+                        WHEN payout_status = '支払済み' THEN payout_status
+                        ELSE '未確定（企業検収後に確定）'
+                    END,
                     work_url = :work_url,
                     work_image = :work_image,
                     note = :note,

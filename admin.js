@@ -31,7 +31,17 @@ function loadLocalData() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (!saved) {
-      return { jobs: [], students: [], companies: [], submissions: [], notifications: [] };
+      return {
+        jobs: [],
+        students: [],
+        companies: [],
+        submissions: [],
+        notifications: [],
+        companyDeletionNotices: [],
+        loginLogs: [],
+        reports: [],
+        inquiries: []
+      };
     }
     return {
       ...saved,
@@ -39,10 +49,24 @@ function loadLocalData() {
       students: Array.isArray(saved.students) ? saved.students : [],
       companies: Array.isArray(saved.companies) ? saved.companies : [],
       submissions: Array.isArray(saved.submissions) ? saved.submissions : [],
-      notifications: Array.isArray(saved.notifications) ? saved.notifications : []
+      notifications: Array.isArray(saved.notifications) ? saved.notifications : [],
+      companyDeletionNotices: Array.isArray(saved.companyDeletionNotices) ? saved.companyDeletionNotices : [],
+      loginLogs: Array.isArray(saved.loginLogs) ? saved.loginLogs : [],
+      reports: Array.isArray(saved.reports) ? saved.reports : [],
+      inquiries: Array.isArray(saved.inquiries) ? saved.inquiries : []
     };
   } catch {
-    return { jobs: [], students: [], companies: [], submissions: [], notifications: [] };
+    return {
+      jobs: [],
+      students: [],
+      companies: [],
+      submissions: [],
+      notifications: [],
+      companyDeletionNotices: [],
+      loginLogs: [],
+      reports: [],
+      inquiries: []
+    };
   }
 }
 
@@ -170,6 +194,97 @@ async function fetchAdminAnalyticsData() {
     return await res.json();
   } catch {
     return { yearRevenue: 0, monthRevenue: 0, totalUsers: 0, labels: [], revenueData: [], usersData: [] };
+  }
+}
+
+// --- 最終ログイン履歴の取得 ---
+async function fetchLoginHistory() {
+  if (!USE_DB_ADMIN) {
+    const d = loadLocalData();
+    if (Array.isArray(d.loginLogs) && d.loginLogs.length > 0) {
+      return d.loginLogs;
+    }
+
+    const list = [];
+    (d.students || []).forEach((s, idx) => {
+      list.push({
+        roleLabel: "学生",
+        name: s.name || `学生${idx + 1}`,
+        email: s.email || "未登録",
+        lastLoginAt: s.lastLoginAt || "記録なし",
+        status: s.status || "正常"
+      });
+    });
+
+    (d.companies || []).forEach((c, idx) => {
+      list.push({
+        roleLabel: "企業",
+        name: c.name || `企業${idx + 1}`,
+        email: c.email || "未登録",
+        lastLoginAt: c.lastLoginAt || "記録なし",
+        status: c.status || "正常"
+      });
+    });
+
+    return list;
+  }
+
+  try {
+    const res = await fetch("admin_login_history.php");
+    const json = await res.json();
+    return Array.isArray(json.logs) ? json.logs : [];
+  } catch {
+    return [];
+  }
+}
+
+// --- 通報データの取得・対応済み更新 ---
+async function fetchAdminReports() {
+  if (!USE_DB_ADMIN) {
+    const d = loadLocalData();
+    return Array.isArray(d.reports) ? d.reports : [];
+  }
+
+  try {
+    const res = await fetch("admin_reports.php");
+    const json = await res.json();
+    return Array.isArray(json.reports) ? json.reports : [];
+  } catch {
+    return [];
+  }
+}
+
+async function resolveAdminReport(reportId) {
+  if (!USE_DB_ADMIN) {
+    const d = loadLocalData();
+    d.reports = (Array.isArray(d.reports) ? d.reports : []).map(r =>
+      String(r.id) === String(reportId) ? { ...r, status: "対応済み" } : r
+    );
+    saveLocalData(d);
+    return { success: true };
+  }
+
+  const res = await fetch("admin_reports.php", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "resolve", id: reportId })
+  });
+  return await res.json();
+}
+
+// --- お問い合わせデータの取得 ---
+async function fetchAdminInquiries() {
+  if (!USE_DB_ADMIN) {
+    const d = loadLocalData();
+    return Array.isArray(d.inquiries) ? d.inquiries : [];
+  }
+
+  try {
+    const res = await fetch("admin_inquiries.php");
+    const json = await res.json();
+    return Array.isArray(json.inquiries) ? json.inquiries : [];
+  } catch {
+    return [];
   }
 }
 
@@ -322,6 +437,7 @@ function setupAdminDashboard() {
   let pendingDeleteJob = null;
 
   const listEl = $("adminList");
+  const extraEl = $("adminExtraList");
   const analyticsEl = $("adminAnalytics");
   const searchEl = $("adminSearch");
   const searchAreaEl = document.querySelector(".search-area");
@@ -465,17 +581,154 @@ function setupAdminDashboard() {
     drawLineChart("usersChart", data.labels || [], data.usersData || [], "#222222");
   }
 
+  async function renderLoginHistory(keyword = "") {
+    if (headingEl) headingEl.textContent = "最終ログイン履歴";
+    if (subHeadingEl) {
+      subHeadingEl.textContent = `データソース：${USE_DB_ADMIN ? "MySQL (admin_login_history.php)" : "localStorage"} ｜ トラブル時の確認用`;
+    }
+
+    let logs = await fetchLoginHistory();
+    const q = keyword.trim().toLowerCase();
+    if (q) {
+      logs = logs.filter(item =>
+        `${item.roleLabel || ""} ${item.name || ""} ${item.email || ""} ${item.lastLoginAt || ""} ${item.status || ""}`
+          .toLowerCase()
+          .includes(q)
+      );
+    }
+
+    if (!extraEl) return;
+    if (!logs.length) {
+      extraEl.innerHTML = `<div class="empty">表示できるログイン履歴がありません。</div>`;
+      return;
+    }
+
+    extraEl.innerHTML = logs.map(item => `
+      <article class="job-card" style="cursor: default;">
+        <span class="tag">${escapeHtml(item.roleLabel || "ユーザー")}</span>
+        <h3>${escapeHtml(item.name || "名称未設定")}</h3>
+        <div class="job-company">${escapeHtml(item.email || "")}</div>
+        <div class="deadline">最終ログイン：${escapeHtml(item.lastLoginAt || "記録なし")}</div>
+        <div class="deadline">状態：${escapeHtml(item.status || "正常")}</div>
+      </article>
+    `).join("");
+  }
+
+  async function renderReports(keyword = "") {
+    if (headingEl) headingEl.textContent = "通報管理";
+    if (subHeadingEl) {
+      subHeadingEl.textContent = `データソース：${USE_DB_ADMIN ? "MySQL (admin_reports.php)" : "localStorage"} ｜ ユーザーからの通報確認`;
+    }
+
+    let reports = await fetchAdminReports();
+    const q = keyword.trim().toLowerCase();
+    if (q) {
+      reports = reports.filter(r =>
+        `${r.target || ""} ${r.reason || ""} ${r.reporter || ""} ${r.status || ""}`
+          .toLowerCase()
+          .includes(q)
+      );
+    }
+
+    if (!extraEl) return;
+    if (!reports.length) {
+      extraEl.innerHTML = `<div class="empty">現在通報はありません</div>`;
+      return;
+    }
+
+    extraEl.innerHTML = reports.map(r => `
+      <article class="job-card" style="cursor: default;">
+        <span class="tag">${escapeHtml(r.status || "未対応")}</span>
+        <h3>通報対象：${escapeHtml(r.target || "対象不明")}</h3>
+        <div class="job-company">通報者：${escapeHtml(r.reporter || "匿名")} ／ 日時：${escapeHtml(r.createdAt || "-")}</div>
+        <p class="detail-description" style="margin: 10px 0;">理由：${escapeHtml(r.reason || "")}</p>
+        <div class="card-actions">
+          ${
+            (r.status || "未対応") !== "対応済み"
+              ? `<button type="button" class="detail-button" data-resolve-report="${escapeHtml(r.id)}">対応済みにする</button>`
+              : `<span class="muted">対応完了</span>`
+          }
+        </div>
+      </article>
+    `).join("");
+
+    extraEl.querySelectorAll("[data-resolve-report]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const id = btn.dataset.resolveReport;
+        const res = await resolveAdminReport(id);
+        if (res && res.success) {
+          renderReports(searchEl?.value || "");
+        }
+      });
+    });
+  }
+
+  async function renderInquiries(keyword = "") {
+    if (headingEl) headingEl.textContent = "お問い合わせ";
+    if (subHeadingEl) {
+      subHeadingEl.textContent = `データソース：${USE_DB_ADMIN ? "MySQL (admin_inquiries.php)" : "localStorage"} ｜ ユーザーからのお問い合わせ確認`;
+    }
+
+    let inquiries = await fetchAdminInquiries();
+    const q = keyword.trim().toLowerCase();
+    if (q) {
+      inquiries = inquiries.filter(item =>
+        `${item.id || ""} ${item.sender_role || ""} ${senderRoleLabel(item.sender_role)} ${item.sender_name || ""} ${item.category || ""} ${inquiryCategoryName(item.category)} ${item.email || ""} ${item.message || ""} ${item.status || ""}`
+          .toLowerCase()
+          .includes(q)
+      );
+    }
+
+    if (!extraEl) return;
+    if (!inquiries.length) {
+      extraEl.innerHTML = `<div class="empty">現在お問い合わせはありません</div>`;
+      return;
+    }
+
+    extraEl.innerHTML = inquiries.map(item => `
+      <article class="job-card" style="cursor: default;">
+        <span class="tag">${escapeHtml(item.status || "未対応")}</span>
+        <h3>受付番号 #${escapeHtml(item.id ?? "-")}<br>${escapeHtml(inquiryCategoryName(item.category))}</h3>
+        <div class="job-company">
+          送信者：${escapeHtml(item.sender_name || "未設定")}（${escapeHtml(senderRoleLabel(item.sender_role))}） <br> メール：${escapeHtml(item.email || "-")}
+        </div>
+        <div class="deadline">日時：${escapeHtml(item.created_at || "-")}</div>
+        <p class="detail-description" style="margin: 10px 0; white-space: pre-wrap;">${escapeHtml(item.message || "")}</p>
+      </article>
+    `).join("");
+  }
+
   function refreshCurrentTab() {
     const q = searchEl?.value || "";
 
     if (currentTab === "analytics") {
       listEl?.classList.add("hidden");
+      extraEl?.classList.add("hidden");
       analyticsEl?.classList.remove("hidden");
       if (searchAreaEl) searchAreaEl.style.visibility = "hidden";
       renderAnalytics();
-    } else {
-      listEl?.classList.remove("hidden");
+    } else if (currentTab === "login-history") {
+      listEl?.classList.add("hidden");
       analyticsEl?.classList.add("hidden");
+      extraEl?.classList.remove("hidden");
+      if (searchAreaEl) searchAreaEl.style.visibility = "visible";
+      renderLoginHistory(q);
+    } else if (currentTab === "reports") {
+      listEl?.classList.add("hidden");
+      analyticsEl?.classList.add("hidden");
+      extraEl?.classList.remove("hidden");
+      if (searchAreaEl) searchAreaEl.style.visibility = "visible";
+      renderReports(q);
+    } else if (currentTab === "inquiries") {
+      listEl?.classList.add("hidden");
+      analyticsEl?.classList.add("hidden");
+      extraEl?.classList.remove("hidden");
+      if (searchAreaEl) searchAreaEl.style.visibility = "visible";
+      renderInquiries(q);
+    } else {
+      extraEl?.classList.add("hidden");
+      analyticsEl?.classList.add("hidden");
+      listEl?.classList.remove("hidden");
       if (searchAreaEl) searchAreaEl.style.visibility = "visible";
       renderJobs(q);
     }
@@ -498,4 +751,31 @@ document.addEventListener("DOMContentLoaded", () => {
   const page = document.body.dataset.page;
   if (page === "admin-login") setupAdminLogin();
   if (page === "admin") setupAdminDashboard();
+});
+
+//usageを日本語表示にする
+function inquiryCategoryName(category) {
+  const map = {
+    usage: "使い方・仕様に関する質問",
+    bug: "不具合・表示エラーの報告",
+    report: "規約違反・トラブルの通報",
+    account: "認証・アカウントについて",
+    payment: "報酬・決済・手数料について"
+  };
+  return map[category] || category || "お問い合わせ";
+}
+
+function senderRoleLabel(role) {
+  if (role === "student") return "学生";
+  if (role === "company") return "企業";
+  return role || "未設定";
+}
+
+document.querySelectorAll('[data-admin-link]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.adminLink;
+    if (target) {
+      window.location.href = target;
+    }
+  });
 });

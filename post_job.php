@@ -7,7 +7,7 @@ if (!is_array($input)) {
     $input = $_POST;
 }
 
-$action   = $input['action'] ?? 'create';
+$action = $input['action'] ?? 'create';
 
 if ($action === 'delete') {
     $id = $input['id'] ?? '';
@@ -25,29 +25,36 @@ if ($action === 'delete') {
     exit();
 }
 
-$category = trim((string)($input['category'] ?? 'other'));
-$title    = trim((string)($input['title'] ?? ''));
-$company  = trim((string)($input['company'] ?? ''));
-$reward   = isset($input['reward']) ? (int)$input['reward'] : null;
-$deadline = trim((string)($input['deadline'] ?? ''));
-$detail   = trim((string)($input['detail'] ?? ''));
+$category         = trim((string)($input['category'] ?? 'other'));
+$title            = trim((string)($input['title'] ?? ''));
+$company          = trim((string)($input['company'] ?? ''));
+$reward           = isset($input['reward']) ? (int)$input['reward'] : null;
+$deadline         = trim((string)($input['deadline'] ?? ''));
+$deliveryDeadline = trim((string)($input['deliveryDeadline'] ?? $deadline));
+$detail           = trim((string)($input['detail'] ?? ''));
 
-if ($title === '' || $company === '' || $reward === null || $deadline === '') {
+if ($title === '' || $company === '' || $reward === null || $deadline === '' || $deliveryDeadline === '') {
     echo json_encode(["success" => false, "message" => "必須項目が不足しています。"], JSON_UNESCAPED_UNICODE);
     exit();
 }
 
+if ($deliveryDeadline < $deadline) {
+    echo json_encode(["success" => false, "message" => "提出期限日は応募締切日以降の日付を指定してください。"], JSON_UNESCAPED_UNICODE);
+    exit();
+}
+
 try {
-    $sql = "INSERT INTO jobs (category, title, company, reward, deadline, detail)
-            VALUES (:category, :title, :company, :reward, :deadline, :detail)";
+    $sql = "INSERT INTO jobs (category, title, company, reward, deadline, delivery_deadline, detail)
+            VALUES (:category, :title, :company, :reward, :deadline, :delivery_deadline, :detail)";
     $stmt = $pdo->prepare($sql);
     $stmt->execute([
-        ':category' => $category,
-        ':title'    => $title,
-        ':company'  => $company,
-        ':reward'   => $reward,
-        ':deadline' => $deadline,
-        ':detail'   => $detail
+        ':category'          => $category,
+        ':title'             => $title,
+        ':company'           => $company,
+        ':reward'            => $reward,
+        ':deadline'          => $deadline,
+        ':delivery_deadline' => $deliveryDeadline,
+        ':detail'            => $detail
     ]);
 
     echo json_encode([

@@ -1035,7 +1035,24 @@ function setupHelp() {
 
     if (!email || !message) return;
 
+    const inquiryRecord = {
+      id: `inq-${Date.now()}`,
+      sender_role: data.role || "guest",
+      sender_name: senderName || "未設定",
+      category,
+      email,
+      message,
+      status: "未対応",
+      created_at: new Date().toISOString().replace("T", " ").slice(0, 19)
+    };
+
     if (!USE_DB_INQUIRIES) {
+      const current = loadData();
+      current.inquiries = Array.isArray(current.inquiries) ? current.inquiries : [];
+      current.inquiries.unshift(inquiryRecord);
+      data = current;
+      saveData();
+
       if (doneMsg) {
         doneMsg.textContent = "お問い合わせを受け付けました（画面デモ動作）。";
         doneMsg.classList.remove("hidden");

@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>振込確認・学生報酬振込管理 | 学コン</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="admin-payout.css">
 </head>
 <body data-page="admin-payout">
   <header class="top">
@@ -16,25 +15,25 @@
     <div class="search-area">
       <div class="search">
         <span>⌕</span>
-        <input id="adminSearch" type="text" placeholder="案件名・企業名・学生名で検索" autocomplete="off">
+        <input id="adminPayoutSearch" type="text" placeholder="案件名・企業名・学生名で検索" autocomplete="off">
       </div>
     </div>
 
     <div class="top-actions">
       <span class="mode-label">管理者</span>
-      <a href="login.html" class="detail-button payout-top-link">ログイン画面へ</a>
+      <a href="admin-login.html" class="detail-button payout-top-link">ログイン画面へ</a>
     </div>
   </header>
 
   <div class="layout">
     <aside class="side">
       <nav class="menu">
-        <button type="button" class="menu-title" data-admin-link="admin.html#jobs">案件一覧・削除</button>
-        <button type="button" class="menu-title" data-admin-link="admin.html#analytics">売上・アナリティクス</button>
-        <button type="button" class="menu-title" data-admin-link="admin.html#login-history">最終ログイン履歴</button>
-        <button type="button" class="menu-title" data-admin-link="admin.html#reports">通報管理</button>
-        <button type="button" class="menu-title" data-admin-link="admin.html#inquiries">お問い合わせ</button>
-        <button type="button" class="menu-title active" data-admin-link="admin-payout.html">振込・出金管理</button>
+        <a href="admin.html" class="menu-title">案件一覧・削除</a>
+        <a href="admin.html" class="menu-title">売上・アナリティクス</a>
+        <a href="admin.html" class="menu-title">最終ログイン履歴</a>
+        <a href="admin.html" class="menu-title">通報管理</a>
+        <a href="admin.html" class="menu-title">お問い合わせ</a>
+        <a href="admin-payout.html" class="menu-title active">振込・出金管理</a>
       </nav>
 
       <div class="side-bottom">
@@ -50,43 +49,23 @@
         </div>
       </section>
 
-      <section id="adminPayoutNotice" class="payout-notice">
-        <div class="payout-notice__title">管理者宛て通知（入金報告など）</div>
-        <div id="adminPayoutNoticeBody" class="muted">読み込み中...</div>
+      <section class="admin-notice-box">
+        <div class="admin-notice-title">管理者宛て通知（入金報告など）</div>
+        <div id="adminNotificationsList" class="admin-notice-list">
+          <div class="muted">読み込み中...</div>
+        </div>
       </section>
 
-      <div class="payout-toolbar">
-        <div class="payout-filters" role="tablist" aria-label="振込ステータスフィルター">
-          <button type="button" class="payout-filter-btn active" data-status="pending">入金確認中（学生振込待ち）</button>
-          <button type="button" class="payout-filter-btn" data-status="completed">支払済み</button>
-          <button type="button" class="payout-filter-btn" data-status="all">すべて表示</button>
-        </div>
-        <input id="payoutSearch" type="search" class="payout-search" placeholder="案件名・企業名・学生名で検索">
+      <div class="admin-toolbar">
+        <button type="button" class="admin-filter-btn active" data-admin-filter="waiting">入金確認中（学生振込待ち）</button>
+        <button type="button" class="admin-filter-btn" data-admin-filter="done">支払済み</button>
+        <button type="button" class="admin-filter-btn" data-admin-filter="all">すべて表示</button>
       </div>
 
-      <div id="payoutList"></div>
+      <div id="adminPayoutList"></div>
     </main>
   </div>
 
-  <script>
-    document.querySelectorAll('[data-admin-link]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.adminLink;
-        if (target) {
-          window.location.href = target;
-        }
-      });
-    });
-
-    const topSearch = document.getElementById('adminSearch');
-    const listSearch = document.getElementById('payoutSearch');
-    if (topSearch && listSearch) {
-      topSearch.addEventListener('input', () => {
-        listSearch.value = topSearch.value;
-        listSearch.dispatchEvent(new Event('input', { bubbles: true }));
-      });
-    }
-  </script>
-  <script src="admin-payout.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>

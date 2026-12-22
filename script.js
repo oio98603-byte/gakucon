@@ -186,14 +186,19 @@ function normalizeJobDates(job) {
   };
 }
 
+function normalizeRole(role) {
+  return role === "student" || role === "company" ? role : null;
+}
+
 function loadData() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const saved = raw ? JSON.parse(raw) : null;
     if (!saved) return clone(DEFAULT_DATA);
 
     const initial = clone(DEFAULT_DATA);
-    let students = Array.isArray(saved.students) ? saved.students : initial.students;
-    let companies = Array.isArray(saved.companies) ? saved.companies : initial.companies;
+    const students = Array.isArray(saved.students) ? [...saved.students] : initial.students;
+    const companies = Array.isArray(saved.companies) ? [...saved.companies] : initial.companies;
 
     if (saved.accountStudent && !students.some(a => a.email === saved.accountStudent.email)) {
       students.push(saved.accountStudent);
@@ -207,6 +212,7 @@ function loadData() {
     return {
       ...initial,
       ...saved,
+      role: normalizeRole(saved.role),
       student: {
         ...initial.student,
         ...(saved.student || {}),
@@ -216,13 +222,16 @@ function loadData() {
         }
       },
       company: { ...initial.company, ...(saved.company || {}) },
-      students: students,
-      companies: companies,
+      students,
+      companies,
       jobs: rawJobs.map(normalizeJobDates),
       pending: Array.isArray(saved.pending) ? saved.pending : [],
       applications: Array.isArray(saved.applications) ? saved.applications : [],
       notifications: Array.isArray(saved.notifications) ? saved.notifications : initial.notifications,
-      submissions: Array.isArray(saved.submissions) ? saved.submissions : initial.submissions
+      submissions: Array.isArray(saved.submissions) ? saved.submissions : initial.submissions,
+      reports: Array.isArray(saved.reports) ? saved.reports : [],
+      inquiries: Array.isArray(saved.inquiries) ? saved.inquiries : [],
+      loginLogs: Array.isArray(saved.loginLogs) ? saved.loginLogs : []
     };
   } catch {
     return clone(DEFAULT_DATA);
@@ -233,6 +242,7 @@ let data = loadData();
 
 function saveData() {
   try {
+    data.role = normalizeRole(data.role);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch (err) {
     console.error("データ保存に失敗しました:", err);
@@ -784,6 +794,9 @@ function logout() {
 }
 
 async function login(role, email, password) {
+  const normalizedRole = normalizeRole(role);
+  if (!normalizedRole) return false;
+
   let found = null;
   let fromDb = false;
 
@@ -792,7 +805,7 @@ async function login(role, email, password) {
       const res = await fetchWithTimeout("login.php", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ role, email, password })
+        body: JSON.stringify({ role: normalizedRole, email, password })
       }, 5000);
       const result = await res.json();
       if (result.success && result.user) {
@@ -805,7 +818,7 @@ async function login(role, email, password) {
   }
 
   if (!found) {
-    const accounts = role === "student" ? data.students : data.companies;
+    const accounts = normalizedRole === "student" ? data.students : data.companies;
     found = accounts.find(acc => acc.email === email && acc.password === password) || null;
   }
 
@@ -813,10 +826,10 @@ async function login(role, email, password) {
     return false;
   }
 
-  saveLoginHistory(role, email, password);
-  data.role = role;
+  saveLoginHistory(normalizedRole, email, password);
+  data.role = normalizedRole;
 
-  if (role === "student") {
+  if (normalizedRole === "student") {
     const cardImage = found.studentCardImage ?? found.student_card_image ?? "";
     const rawVerified = found.isStudentVerified ?? found.is_student_verified ?? false;
     const methodFromDb = found.verificationMethod ?? found.verification_method ?? "";
@@ -889,7 +902,7 @@ async function login(role, email, password) {
   }
 
   if (fromDb) {
-    const accounts = role === "student" ? data.students : data.companies;
+    const accounts = normalizedRole === "student" ? data.students : data.companies;
     const idx = accounts.findIndex(acc => acc.email === found.email);
     const mergedAcc = { ...found, password };
     if (idx >= 0) {
@@ -899,8 +912,13 @@ async function login(role, email, password) {
     }
   }
 
+  // 先に role を確定保存してから履歴を記録する
   saveData();
-  location.href = role === "student" ? "student.html" : "company.html";
+  const displayName = normalizedRole === "student" ? data.student.name : data.company.name;
+  recordLoginHistory(normalizedRole === "student" ? "学生" : "企業", displayName, email);
+
+  console.log("[login] saved role:", JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}").role);
+  location.href = normalizedRole === "student" ? "student.html" : "company.html";
   return true;
 }
 

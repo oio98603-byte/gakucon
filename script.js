@@ -4007,3 +4007,37 @@ function getNextInquiryNumber(inquiries = []) {
   }, 0);
   return maxNum + 1;
 }
+
+function recordLoginHistory(roleLabel, name, email) {
+  const now = new Date();
+  const formatted = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+  const d = loadData();
+  d.loginLogs = Array.isArray(d.loginLogs) ? d.loginLogs : [];
+
+  // 同じユーザーがいれば更新、いなければ先頭に追加
+  const idx = d.loginLogs.findIndex(item => item.email === email && item.roleLabel === roleLabel);
+  const entry = {
+    roleLabel,
+    name: name || roleLabel,
+    email: email || "未登録",
+    lastLoginAt: formatted,
+    status: "正常"
+  };
+
+  if (idx >= 0) {
+    d.loginLogs[idx] = entry;
+  } else {
+    d.loginLogs.unshift(entry);
+  }
+
+  // students / companies 側の lastLoginAt もあわせて更新
+  const targetList = roleLabel === "学生" ? d.students : d.companies;
+  if (Array.isArray(targetList)) {
+    const user = targetList.find(u => u.email === email);
+    if (user) user.lastLoginAt = formatted;
+  }
+
+  data = d;
+  saveData();
+}

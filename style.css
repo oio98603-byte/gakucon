@@ -2099,3 +2099,64 @@ body[data-page="admin-payout"].company-theme .post-redline,
 body[data-page="admin-payout"].student-theme .post-redline {
     background-color: #1d4ed8;
 }
+
+/* ========================================
+   17. 通報画面UI統一
+   ======================================== */
+   body.student-theme[data-page="reports"] {
+  --student-accent: #e65c00;
+  --student-accent-hover: #cc5200;
+  --student-accent-soft: #fff4eb;
+  --student-border: #f0c9ad;
+  --student-bg: #fcfbfa;
+  background: var(--student-bg);
+}
+
+body.student-theme[data-page="reports"] .report-card,
+body.student-theme[data-page="reports"] .simple-box,
+body.student-theme[data-page="reports"] .post-card {
+  border: 1px solid var(--student-border);
+  background: #ffffff;
+}
+
+body.student-theme[data-page="reports"] h1,
+body.student-theme[data-page="reports"] h2 {
+  color: #222222;
+}
+
+body.student-theme[data-page="reports"] input:focus,
+body.student-theme[data-page="reports"] select:focus,
+body.student-theme[data-page="reports"] textarea:focus {
+  outline: none;
+  border-color: var(--student-accent);
+  box-shadow: 0 0 0 3px var(--student-accent-soft);
+}
+
+body.student-theme[data-page="reports"] .ok-button,
+body.student-theme[data-page="reports"] .submit-button,
+body.student-theme[data-page="reports"] button[type="submit"],
+body.student-theme[data-page="reports"] .home-button {
+  background-color: var(--student-accent);
+  border-color: var(--student-accent);
+  color: #ffffff;
+}
+
+body.student-theme[data-page="reports"] .ok-button:hover,
+body.student-theme[data-page="reports"] .submit-button:hover,
+body.student-theme[data-page="reports"] button[type="submit"]:hover,
+body.student-theme[data-page="reports"] .home-button:hover {
+  background-color: var(--student-accent-hover);
+  border-color: var(--student-accent-hover);
+}
+
+body.student-theme[data-page="reports"] .back-link,
+body.student-theme[data-page="reports"] .ghost-button {
+  border-color: var(--student-border);
+  color: #333333;
+  background: #ffffff;
+}
+
+body.student-theme[data-page="reports"] .back-link:hover,
+body.student-theme[data-page="reports"] .ghost-button:hover {
+  background: var(--student-accent-soft);
+}

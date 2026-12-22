@@ -1,14 +1,14 @@
 const STORAGE_KEY = "gakukon-html-site-v1";
 const SAVED_LOGIN_KEY = "gakukon-saved-logins-v1";
-const USE_DB_JOBS = false;                  // 案件一覧・投稿・削除をMySQL連携 false: localStorage true: DB
-const USE_DB_APPLICATIONS = false;          // 応募・応募履歴・応募状況をMySQL連携 false: localStorage true: DB
-const USE_DB_SUBMISSIONS = false;           // 制作物提出・確認・報酬確定をMySQL連携 false: localStorage true: DB
-const USE_DB_AUTH = false;                  // ログイン・新規登録をMySQL(login.php / register.php)連携 false: localStorage true: DB
-const USE_DB_NOTIFICATIONS = false;         // 通知一覧・通知追加をMySQL(notifications.php)連携 false: localStorage true: DB
-const USE_DB_INQUIRIES = false;             // お問い合わせをMySQL(contact.php)へ保存 false: 画面デモ動作
+const USE_DB_JOBS = true;                  // 案件一覧・投稿・削除をMySQL連携 false: localStorage true: DB
+const USE_DB_APPLICATIONS = true;          // 応募・応募履歴・応募状況をMySQL連携 false: localStorage true: DB
+const USE_DB_SUBMISSIONS = true;           // 制作物提出・確認・報酬確定をMySQL連携 false: localStorage true: DB
+const USE_DB_AUTH = true;                  // ログイン・新規登録をMySQL(login.php / register.php)連携 false: localStorage true: DB
+const USE_DB_NOTIFICATIONS = true;         // 通知一覧・通知追加をMySQL(notifications.php)連携 false: localStorage true: DB
+const USE_DB_INQUIRIES = true;             // お問い合わせをMySQL(contact.php)へ保存 false: 画面デモ動作
 const ENFORCE_COMPANY_VERIFICATION = false; // 企業認証・案件投稿時の認証チェックを必須にするか true: 必須 false: 緩和（デモ/テスト向け）
 const STRICT_CORPORATE_NUMBER_CHECK = false;// 法人番号の13桁チェックデジット検証を厳格適用するか true: 厳格 false: 存在しない番号も許可
-const USE_DB_REPORTS = false; // 通報送信をMySQL(report.php)へ保存 false: 画面デモ動作 true: DB
+const USE_DB_REPORTS = true; // 通報送信をMySQL(report.php)へ保存 false: 画面デモ動作 true: DB
 const PLATFORM_FEE_RATE = 0.10;             // 本部手数料率（例: 0.10 = 10%、後で0.15などに変更可能）
 const API_TIMEOUT_MS = 7000;                // API通信タイムアウト（ミリ秒）
 

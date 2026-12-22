@@ -1,6 +1,6 @@
 const STORAGE_KEY = "gakukon-html-site-v1";
 const ADMIN_AUTH_KEY = "gakukon-admin-logged-in";
-const USE_DB_ADMIN = false; // false: localStorage / true: MySQL(PHP)
+const USE_DB_ADMIN = true; // false: localStorage / true: MySQL(PHP)
 
 const ADMIN_DEMO = {
   email: "admin@example.com",

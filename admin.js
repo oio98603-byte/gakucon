@@ -281,6 +281,7 @@ async function fetchAdminInquiries() {
 
   try {
     const res = await fetch("admin_inquiries.php");
+    if (!res.ok) return [];
     const json = await res.json();
     return Array.isArray(json.inquiries) ? json.inquiries : [];
   } catch {
@@ -800,6 +801,6 @@ function formatInquiryId(id) {
   if (!raw) return "-";
   if (/^\d+$/.test(raw)) return raw;
   const stripped = raw.replace(/^inq-/, "");
-  if (/^\d+$/.test(stripped) && Number(stripped) < 1e12) return stripped;
+  if (/^\d+$/.test(stripped)) return stripped;
   return raw;
 }

@@ -688,7 +688,7 @@ function setupAdminDashboard() {
     extraEl.innerHTML = inquiries.map(item => `
       <article class="job-card" style="cursor: default;">
         <span class="tag">${escapeHtml(item.status || "未対応")}</span>
-        <h3>受付番号 #${escapeHtml(item.id ?? "-")}<br>${escapeHtml(inquiryCategoryName(item.category))}</h3>
+        <h3>受付番号 #${escapeHtml(formatInquiryId(item.id))}<br>${escapeHtml(inquiryCategoryName(item.category))}</h3>
         <div class="job-company">
           送信者：${escapeHtml(item.sender_name || "未設定")}（${escapeHtml(senderRoleLabel(item.sender_role))}） <br> メール：${escapeHtml(item.email || "-")}
         </div>
@@ -779,3 +779,27 @@ document.querySelectorAll('[data-admin-link]').forEach((btn) => {
     }
   });
 });
+
+function getNextInquiryNumber(inquiries = []) {
+  if (!Array.isArray(inquiries)) return 1;
+  const maxNum = inquiries.reduce((max, item) => {
+    const raw = String(item?.id ?? "").trim();
+    const num = Number(raw.replace(/^inq-/, ""));
+    if (/^\d+$/.test(raw) || (raw.startsWith("inq-") && Number.isFinite(num))) {
+      if (Number.isFinite(num) && num < 1e12) {
+        return Math.max(max, num);
+      }
+    }
+    return max;
+  }, 0);
+  return maxNum + 1;
+}
+
+function formatInquiryId(id) {
+  const raw = String(id ?? "").trim();
+  if (!raw) return "-";
+  if (/^\d+$/.test(raw)) return raw;
+  const stripped = raw.replace(/^inq-/, "");
+  if (/^\d+$/.test(stripped) && Number(stripped) < 1e12) return stripped;
+  return raw;
+}

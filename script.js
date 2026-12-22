@@ -1046,20 +1046,33 @@ function setupHelp() {
       created_at: new Date().toISOString().replace("T", " ").slice(0, 19)
     };
 
-    if (!USE_DB_INQUIRIES) {
-      const current = loadData();
-      current.inquiries = Array.isArray(current.inquiries) ? current.inquiries : [];
-      current.inquiries.unshift(inquiryRecord);
-      data = current;
-      saveData();
+   if (!USE_DB_INQUIRIES) {
+  const current = loadData();
+  current.inquiries = Array.isArray(current.inquiries) ? current.inquiries : [];
 
-      if (doneMsg) {
-        doneMsg.textContent = "お問い合わせを受け付けました（画面デモ動作）。";
-        doneMsg.classList.remove("hidden");
-      }
-      if (messageInput) messageInput.value = "";
-      return;
-    }
+  const nextId = getNextInquiryNumber(current.inquiries);
+  const inquiryRecord = {
+    id: nextId,
+    sender_role: data.role || "guest",
+    sender_name: senderName || "未設定",
+    category,
+    email,
+    message,
+    status: "未対応",
+    created_at: new Date().toISOString().replace("T", " ").slice(0, 19)
+  };
+
+  current.inquiries.unshift(inquiryRecord);
+  data = current;
+  saveData();
+
+  if (doneMsg) {
+    doneMsg.textContent = `お問い合わせを受け付けました（受付番号：#${inquiryRecord.id}・画面デモ保存）。`;
+    doneMsg.classList.remove("hidden");
+  }
+  if (messageInput) messageInput.value = "";
+  return;
+}
 
     if (submitBtn) submitBtn.disabled = true;
     try {
@@ -3978,4 +3991,19 @@ async function setupAdminPayout() {
   submissionsCache = Array.from(mergedMap.values());
   renderPayoutList();
   await renderAdminNotifications();
+}
+
+function getNextInquiryNumber(inquiries = []) {
+  if (!Array.isArray(inquiries)) return 1;
+  const maxNum = inquiries.reduce((max, item) => {
+    const raw = String(item?.id ?? "").trim();
+    const num = Number(raw.replace(/^inq-/, ""));
+    if (/^\d+$/.test(raw) || (raw.startsWith("inq-") && Number.isFinite(num))) {
+      if (Number.isFinite(num) && num < 1e12) {
+        return Math.max(max, num);
+      }
+    }
+    return max;
+  }, 0);
+  return maxNum + 1;
 }

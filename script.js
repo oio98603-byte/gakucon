@@ -248,6 +248,7 @@ function applyRoleTheme() {
   const page = document.body.dataset.page || "";
   const fixedStudentPages = ["student", "pending", "student-applications", "submit-work"];
   const fixedCompanyPages = ["company", "applicants", "submissions", "post-job", "revision-request"];
+  const fixedAdminPages = ["admin-payout"];
 
   const params = new URLSearchParams(location.search);
   const queryRole = params.get("role");
@@ -264,8 +265,10 @@ function applyRoleTheme() {
     role = "student";
   }
 
-  document.body.classList.remove("student-theme", "company-theme");
-  if (fixedStudentPages.includes(page)) {
+  document.body.classList.remove("student-theme", "company-theme", "admin-theme");
+  if (fixedAdminPages.includes(page)) {
+    document.body.classList.add("admin-theme");
+  } else if (fixedStudentPages.includes(page)) {
     document.body.classList.add("student-theme");
   } else if (fixedCompanyPages.includes(page)) {
     document.body.classList.add("company-theme");
@@ -841,7 +844,6 @@ async function login(role, email, password) {
       verificationMethod: methodFromDb || (verified ? autoCheck.method : "未確認")
     };
   } else {
-    // ▼ ここから差し替え ▼
     const rawCorp = String(found.corporateNumber ?? found.corporate_number ?? "").trim();
     const looksLikeCompanyNameInCorp =
       rawCorp && !/^\d{13}$/.test(rawCorp) && /[ぁ-んァ-ヶ一-龥a-zA-Z]/.test(rawCorp);
@@ -1329,7 +1331,7 @@ function setupStudent() {
 
       suggestions.classList.remove("hidden");
     });
-    document.body.classList.remove("student-theme", "company-theme");
+    document.body.classList.remove("student-theme", "company-theme", "admin-theme");
     if (data.role === "student") {
       document.body.classList.add("student-theme");
     } else if (data.role === "company") {
@@ -3670,7 +3672,7 @@ async function setupReports() {
   if (!requireRole()) return;
 
   const isStudent = data.role === "student";
-  document.body.classList.remove("student-theme", "company-theme");
+  document.body.classList.remove("student-theme", "company-theme", "admin-theme");
   document.body.classList.add(isStudent ? "student-theme" : "company-theme");
 
   const homePage = isStudent ? "student.html" : "company.html";
@@ -3793,6 +3795,11 @@ async function setupReports() {
 // 管理者用：振込確認・学生振込完了画面 (admin-payout.html)
 // ========================================
 async function setupAdminPayout() {
+  document.body.classList.remove("student-theme", "company-theme");
+  document.body.classList.add("admin-theme");
+
+  data = loadData();
+
   const listEl = $("adminPayoutList");
   const noticeEl = $("adminNotificationsList");
   const searchEl = $("adminPayoutSearch");
@@ -3803,6 +3810,7 @@ async function setupAdminPayout() {
 
   async function renderAdminNotifications() {
     if (!noticeEl) return;
+    const latestData = loadData();
     let items = [];
 
     if (USE_DB_NOTIFICATIONS) {
@@ -3817,7 +3825,7 @@ async function setupAdminPayout() {
       }
     }
 
-    const localList = Array.isArray(data.notifications) ? data.notifications : [];
+    const localList = Array.isArray(latestData.notifications) ? latestData.notifications : [];
     const localAdmin = localList.filter(n => n.targetRole === "admin");
     if (localAdmin.length) {
       const merged = [...items];
@@ -3843,6 +3851,7 @@ async function setupAdminPayout() {
   }
 
   function renderPayoutList() {
+    const latestData = loadData();
     const q = (searchEl?.value || "").trim().toLowerCase();
 
     const filtered = submissionsCache.filter(sub => {
@@ -3868,7 +3877,7 @@ async function setupAdminPayout() {
       const isDone = ps === "支払済み";
       const pillClass = isDone ? "status-done" : (isWaiting ? "status-waiting" : "status-other");
 
-      const acc = data.student?.name === sub.studentName ? data.student?.payoutAccount : null;
+      const acc = latestData.student?.name === sub.studentName ? latestData.student?.payoutAccount : null;
       const accText = acc && acc.bankName
         ? `${escapeHtml(acc.bankName)} ${escapeHtml(acc.branchName)}（${escapeHtml(acc.accountType)}）${escapeHtml(acc.accountNumber)} ／ ${escapeHtml(acc.accountHolder)}`
         : "DBまたは学生プロフィールから振込先口座を確認してください";

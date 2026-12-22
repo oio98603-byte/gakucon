@@ -516,25 +516,11 @@ button {
    6. メインレイアウト・サイドメニュー
 ======================================== */
 
-/* .layout {
-    display: grid;
-    grid-template-columns: 220px 1fr;
-    min-height: calc(100vh - 62px);
-} */
-
 .layout {
     display: grid;
     grid-template-columns: 220px minmax(0, 1fr);
     min-height: calc(100vh - 62px);
 }
-
-/* .side {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 20px 14px;
-    border-right: 1px solid #ddd;
-} */
 
 .side {
     display: flex;
@@ -548,12 +534,6 @@ button {
     height: calc(100vh - 62px);
     overflow-y: auto;
 }
-
-/* .menu {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-} */
 
 .menu {
     display: flex;
@@ -588,11 +568,6 @@ button {
     color: #888;
     line-height: 1.5;
 }
-
-/* .side-bottom {
-    display: flex;
-    gap: 8px;
-} */
 
 .side-bottom {
     display: flex;
@@ -1212,7 +1187,6 @@ a.hold-button:active {
    11. アイコン画像・FAB・カスタムツールチップ
 ======================================== */
 
-/* ヘッダーのアイコンの枠サイズ */
 .top-actions .round.icon-link {
     width: 38px;
     height: 38px;
@@ -1224,7 +1198,6 @@ a.hold-button:active {
     overflow: visible;
 }
 
-/* ヘッダーのアイコン大きさ */
 .top-actions .round.icon-link img.nav-icon {
     width: 40px;
     height: 35px;
@@ -1241,7 +1214,6 @@ a.hold-button:active {
     transform: translate(-50%, -50%);
 }
 
-/* サイドメニューの歯車アイコン */
 .side-bottom .side-button.icon-link {
     width: 43px;
     height: 43px;
@@ -1256,7 +1228,6 @@ a.hold-button:active {
     object-fit: contain;
 }
 
-/* プラスマークの反応範囲にアイコンサイズを合わせる */
 .fab-icon-link {
     position: fixed;
     right: 30px;
@@ -1281,12 +1252,10 @@ a.hold-button:active {
     cursor: pointer;
 }
 
-/* カスタムツールチップ */
 .has-tooltip {
     position: relative !important;
 }
 
-/* デフォルト（下側に表示） */
 .has-tooltip:hover::after {
     content: attr(data-tooltip);
     position: absolute;
@@ -1306,7 +1275,6 @@ a.hold-button:active {
     pointer-events: none;
 }
 
-/* ヘッダー右端のツールチップは少し小さくして見切れを防止 */
 .top-actions .has-tooltip:hover::after {
     padding: 3px 6px;
     font-size: 11px;
@@ -1319,7 +1287,6 @@ a.hold-button:active {
     transform: none;
 }
 
-/* 「設定」や「一つ戻る」など、上に出したい場合 */
 .has-tooltip.tooltip-top:hover::after {
     top: auto;
     bottom: 115%;
@@ -2065,4 +2032,70 @@ body[data-page="reports"].company-theme {
 
 .payout-complete-btn:hover {
     background: #166534;
+}
+
+/* ========================================
+   16. 管理者振込管理画面：テーマ固定（企業・学生テーマの上書き防止）
+   ======================================== */
+body[data-page="admin-payout"],
+body[data-page="admin-payout"].company-theme,
+body[data-page="admin-payout"].student-theme,
+body[data-page="admin-payout"].admin-theme {
+    --page-bg: #f5f5f7;
+    --header-bg: #ffffff;
+    --side-bg: #f5f5f7;
+    --main-bg: #f5f5f7;
+    --card-bg: #ffffff;
+    --surface-soft: #f4f4f5;
+    --border-color: #e4e4e7;
+    --text-color: #18181b;
+    --muted-color: #52525b;
+    --main-color: #1d4ed8;
+    --accent-soft: #eff6ff;
+    background: var(--main-bg);
+    color: var(--text-color);
+}
+
+body[data-page="admin-payout"] .layout,
+body[data-page="admin-payout"].company-theme .layout,
+body[data-page="admin-payout"].student-theme .layout,
+body[data-page="admin-payout"] .main,
+body[data-page="admin-payout"].company-theme .main,
+body[data-page="admin-payout"].student-theme .main {
+    background: var(--main-bg);
+    color: var(--text-color);
+}
+
+body[data-page="admin-payout"] .top,
+body[data-page="admin-payout"].company-theme .top,
+body[data-page="admin-payout"].student-theme .top {
+    background: #ffffff;
+    border-bottom-color: #e4e4e7;
+}
+
+body[data-page="admin-payout"] .side,
+body[data-page="admin-payout"].company-theme .side,
+body[data-page="admin-payout"].student-theme .side {
+    background: #f5f5f7;
+    border-right-color: #e4e4e7;
+}
+
+body[data-page="admin-payout"] .menu-title,
+body[data-page="admin-payout"].company-theme .menu-title,
+body[data-page="admin-payout"].student-theme .menu-title {
+    color: #3f3f46;
+}
+
+body[data-page="admin-payout"] .menu-title.active,
+body[data-page="admin-payout"].company-theme .menu-title.active,
+body[data-page="admin-payout"].student-theme .menu-title.active {
+    background: #e4e4e7;
+    color: #111111;
+    font-weight: 700;
+}
+
+body[data-page="admin-payout"] .post-redline,
+body[data-page="admin-payout"].company-theme .post-redline,
+body[data-page="admin-payout"].student-theme .post-redline {
+    background-color: #1d4ed8;
 }

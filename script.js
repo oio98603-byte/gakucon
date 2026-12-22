@@ -899,10 +899,6 @@ async function login(role, email, password) {
     }
   }
 
-  const loginRoleLabel = role === "student" ? "学生" : "企業";
-  const loginUserName = role === "student" ? data.student.name : data.company.name;
-  recordLoginHistory(loginRoleLabel, loginUserName, email);
-
   saveData();
   location.href = role === "student" ? "student.html" : "company.html";
   return true;
